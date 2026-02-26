@@ -1,0 +1,99 @@
+# ==================== Python 通用忽略规则 ====================
+# 字节码文件
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 分发/打包相关
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+parts/
+sdist/
+var/
+wheels/
+*.whl
+*.egg
+
+# 虚拟环境
+venv/
+env/
+ENV/
+env.local/
+env/
+.env/
+.venv/
+pythonenv*
+
+# 测试/覆盖率报告
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+.pytest/
+
+# ==================== Flask 项目专属规则 ====================
+# Flask 配置文件（包含敏感信息）
+.env
+.flaskenv
+config.py
+instance/
+*.db
+*.sqlite3
+*.db-journal
+
+# Flask 开发服务器日志
+*.log
+logs/
+
+# Flask 上传文件
+uploads/
+media/
+
+# Flask 静态文件编译产物（如使用 Flask-Assets）
+webassets-cache/
+static/compiled/
+
+# ==================== 开发工具/编辑器 ====================
+# IDE 配置
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+*.sublime-project
+
+# 操作系统临时文件
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# ==================== 部署相关 ====================
+# Docker 相关（如需）
+.dockerignore
+docker-compose.override.yml
+
+# WSGI 服务器日志
+uwsgi.log
+gunicorn.log
+*.pid
+
+# Nginx/Apache 配置（本地测试用）
+*.conf.local

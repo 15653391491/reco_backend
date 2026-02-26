@@ -1,0 +1,19 @@
+name: reco_backend
+channels:
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
+  - defaults
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/
+dependencies:
+  - flask=3.1.2
+  - flask-marshmallow
+  - flask-sqlalchemy
+  - marshmallow=4.2.0
+  - marshmallow-sqlalchemy=1.4.2
+  - pymysql=1.1.1
+  - python=3.12.12
+  - sqlalchemy=2.0.43
+  - pip:
+      - flask-sqlacodegen==2.0.0
+      - inflect==7.5.0
+      - more-itertools==10.8.0
+      - typeguard==4.4.4
