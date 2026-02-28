@@ -2,34 +2,55 @@
 图片分割识别
 """
 import json
+import os
 
 from src.websocket_server import start_websocket_server
 from src.img_tools import base64_to_png, crop_image_by_coords
+from src.settings import STATIC_PATH
 
 
 class Recognize:
-    def recognize(self, message: str):
+    def handle_message(self, message: str):
         """
-        识别
+        处理消息
         :param message:
         :return:
         """
         data = json.loads(message)
+        # base64格式的图片
         img_base64 = data.get('imgBase64')
+        # 标签信息包括标签的字段名 字段 以及标签区域信息
         labels = data.get("labels")
-        base64_to_png(img_base64, "text.png")
+        # 图片缩放比
         scale = data.get("scale")
-        print(f"scale: {scale}")
-        print(f"img_base64:{img_base64}")
+        # --- 保存图片 ---
+        source_path = os.path.join(STATIC_PATH, "source.png")
+        base64_to_png(img_base64, source_path)
+        # 结果字典
+        result_dict = {}
+        # --- 处理标签 ---
         for label in labels:
-            print(f"label:{label}")
             rangeInfo = label.get("rangeInfo")
-            x = int(round(rangeInfo.get("x") / scale, 0))
-            y = int(round(rangeInfo.get("y") / scale, 0))
-            width = int(round(rangeInfo.get("width") / scale, 0))
-            height = int(round(rangeInfo.get("height") / scale, 0))
-            name = label.get("fieldName")
-            crop_image_by_coords("text.png", f"{name}.png", x, y, width, height)
+            x = rangeInfo.get("x")
+            y = rangeInfo.get("y")
+            width = rangeInfo.get("width")
+            height = rangeInfo.get("height")
+            name = label.get("field")
+            part_path = os.path.join(STATIC_PATH, f"{name}.png")
+            # 裁剪
+            crop_image_by_coords(source_path, part_path, x, y, width, height, scale)
+            result = self.recognize(part_path)
+            result_dict[name] = result
+        return json.dumps(result_dict)
+
+    @staticmethod
+    def recognize(img_path):
+        """
+        识别
+        :param img_path: 图片路径
+        :return: value: 字段识别结果
+        """
+        print(img_path)
         return "111"
 
     def run(self):
@@ -37,4 +58,4 @@ class Recognize:
         运行
         :return:
         """
-        start_websocket_server("0.0.0.0", 1213, self.recognize)
+        start_websocket_server("0.0.0.0", 1213, self.handle_message)

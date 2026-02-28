@@ -54,8 +54,7 @@ def save_image(img_data, save_path):
         f.write(img_data)
 
 
-
-def crop_image_by_coords(image_path, save_path, x, y, width, height):
+def crop_image_by_coords(image_path, save_path, x, y, width, height, scale=1):
     """
     使用OpenCV根据坐标和宽高裁剪图片并保存
 
@@ -66,6 +65,7 @@ def crop_image_by_coords(image_path, save_path, x, y, width, height):
         y (int): 裁剪区域的起始纵坐标（左上角）
         width (int): 裁剪区域的宽度
         height (int): 裁剪区域的高度
+        scale (float): 缩放比
 
     Returns:
         bool: 裁剪成功返回True，失败返回False
@@ -86,6 +86,10 @@ def crop_image_by_coords(image_path, save_path, x, y, width, height):
             raise ValueError("坐标和宽高必须为正整数")
 
         # 计算裁剪区域的结束坐标
+        x = int(round(x / scale))
+        y = int(round(y / scale))
+        width = int(round(width / scale))
+        height = int(round(height / scale))
         end_x = x + width
         end_y = y + height
 
@@ -109,10 +113,8 @@ def crop_image_by_coords(image_path, save_path, x, y, width, height):
         cv2.imwrite(save_path, cropped_img)
         print(f"图片裁剪成功！已保存至：{save_path}")
         print(f"裁剪后图片尺寸：宽={cropped_img.shape[1]}, 高={cropped_img.shape[0]}")
-
         return True
 
     except Exception as e:
         print(f"裁剪失败：{str(e)}")
         return False
-

@@ -5,6 +5,7 @@ import websockets
 from websockets.exceptions import ConnectionClosedOK
 from websockets.server import WebSocketServerProtocol
 
+MAX_MESSAGE_SIZE = 5 * 1024 * 1024  # 5,242,880 字节
 # 配置日志（替代print，更规范）
 logging.basicConfig(
     level=logging.INFO,
@@ -21,6 +22,7 @@ class DefaultMessageHandler:
     默认消息处理策略（策略模式）
     职责：提供默认的消息处理逻辑，原样返回并标注“已收到”
     """
+
     @staticmethod
     def handle(message: str) -> str:
         """默认回调：原样返回消息，附加“已收到”说明"""
@@ -33,11 +35,12 @@ class GenericWebSocketServer:
     通用WebSocket服务器（结合策略模式+依赖注入）
     核心：将消息处理逻辑解耦为可替换的策略，支持注入自定义回调
     """
+
     def __init__(
-        self,
-        host: str = "0.0.0.0",
-        port: int = 8765,
-        message_handler: Optional[MessageHandler] = None
+            self,
+            host: str = "0.0.0.0",
+            port: int = 8765,
+            message_handler: Optional[MessageHandler] = None
     ):
         """
         初始化服务器
@@ -68,12 +71,14 @@ class GenericWebSocketServer:
 
         try:
             async for message in websocket:
-                logger.info(f"客户端[{client_id}] 发送消息: {message[:50]}..." if len(message) > 50 else f"客户端[{client_id}] 发送消息: {message}")
+                logger.info(f"客户端[{client_id}] 发送消息: {message[:50]}..." if len(
+                    message) > 50 else f"客户端[{client_id}] 发送消息: {message}")
                 # 执行注入的消息处理策略
                 response = self.message_handler(message)
                 # 返回响应
                 await websocket.send(response)
-                logger.info(f"客户端[{client_id}] 响应消息: {response[:50]}..." if len(response) > 50 else f"客户端[{client_id}] 响应消息: {response}")
+                logger.info(f"客户端[{client_id}] 响应消息: {response[:50]}..." if len(
+                    response) > 50 else f"客户端[{client_id}] 响应消息: {response}")
 
         except ConnectionClosedOK:
             logger.info(f"客户端[{client_id}] 正常断开连接")
@@ -87,7 +92,8 @@ class GenericWebSocketServer:
         self.server = await websockets.serve(
             self._handle_client_connection,
             self.host,
-            self.port
+            self.port,
+            max_size=MAX_MESSAGE_SIZE
         )
         logger.info(f"WebSocket服务器已启动 → {self.host}:{self.port}")
         await self.server.wait_closed()
@@ -103,9 +109,9 @@ class GenericWebSocketServer:
 
 # 工厂函数（简单工厂模式）：快速创建服务器实例
 def create_websocket_server(
-    host: str = "0.0.0.0",
-    port: int = 8765,
-    message_handler: Optional[MessageHandler] = None
+        host: str = "0.0.0.0",
+        port: int = 8765,
+        message_handler: Optional[MessageHandler] = None
 ) -> GenericWebSocketServer:
     """
     简单工厂模式：封装服务器实例的创建逻辑
@@ -116,9 +122,9 @@ def create_websocket_server(
 
 # 快捷启动函数（对外暴露的统一入口）
 def start_websocket_server(
-    host: str = "0.0.0.0",
-    port: int = 8765,
-    message_handler: Optional[MessageHandler] = None
+        host: str = "0.0.0.0",
+        port: int = 8765,
+        message_handler: Optional[MessageHandler] = None
 ) -> None:
     """
     启动WebSocket服务器（支持传入自定义消息处理回调）
@@ -145,6 +151,7 @@ if __name__ == "__main__":
         import datetime
         current_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         return f"[{current_time}] 自定义处理结果（大写）: {message.upper()}"
+
 
     # 启动服务器并注入自定义回调
     start_websocket_server(
