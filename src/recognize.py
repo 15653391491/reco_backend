@@ -3,11 +3,11 @@
 """
 import json
 import os
-import ddddocr
 
 from src.websocket_server import start_websocket_server
 from src.img_tools import base64_to_png, crop_image_by_coords
 from src.settings import STATIC_PATH
+from src.img_to_text import ImageToText
 
 
 class Recognize:
@@ -60,13 +60,7 @@ class Recognize:
         :param img_path: 图片路径
         :return: value: 字段识别结果
         """
-        if not os.path.exists(img_path):
-            raise ValueError("图片不存在")
-        with open(img_path, "rb") as f:
-            img_bytes = f.read()
-        ocr = ddddocr.DdddOcr(old=True)
-        result = ocr.classification(img_bytes)
-        return result if result else "未识别到任何文本"
+        return ImageToText().recognize(img_path)
 
     def run(self):
         """

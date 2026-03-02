@@ -12,12 +12,10 @@ import sys
 assert sys.version_info >= (3, 12), "请使用Python 3.12及以上版本"
 
 from src.settings import STATIC_PATH
+
+
 # ===================== 仅需修改图片路径 =====================
-# Windows：img_path = r"C:\Users\你的用户名\Desktop\test.jpg"
-# iOS(Pythonista)：img_path = os.path.expanduser('~') + '/Documents/test.jpg'
 img_path = os.path.join(STATIC_PATH,"img.png")
-
-
 # ===========================================================
 
 # 跨平台模型路径适配（自动识别系统）
@@ -36,7 +34,7 @@ reader = easyocr.Reader(
     lang_list=['ch_sim', 'en'],
     gpu=False,  # 3.12下GPU加速易出问题，强制CPU更稳定
     model_storage_directory=get_model_path(),
-    download_enabled=True,  # 断网保护，仅用本地模型
+    download_enabled=False,  # 断网保护，仅用本地模型
     verbose=False  # 关闭冗余日志，适配3.12的日志模块
 )
 
@@ -47,7 +45,6 @@ def offline_ocr_312(image_path):
     # 校验图片存在性
     if not os.path.isfile(image_path):  # 3.12推荐用os.path.isfile替代exists
         return f"错误：图片文件不存在 → {image_path}"
-
     try:
         # 3.12优化：添加图片编码校验
         result = reader.readtext(
