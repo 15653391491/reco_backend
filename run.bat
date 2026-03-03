@@ -1,0 +1,1 @@
+conda activate reco_backend && python main.py

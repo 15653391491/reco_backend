@@ -97,3 +97,4 @@ gunicorn.log
 
 # Nginx/Apache 配置（本地测试用）
 *.conf.local
+*.png
