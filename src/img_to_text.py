@@ -7,7 +7,6 @@ import platform
 import os
 import sys
 import easyocr
-from imageio.plugins.ffmpeg import download
 
 # 校验Python版本（确保3.12+）
 assert sys.version_info >= (3, 12), "请使用Python 3.12及以上版本"
@@ -33,9 +32,10 @@ class ImageToText:
             download_enabled=download_enabled,  # 断网保护，仅用本地模型
             verbose=False  # 关闭冗余日志，适配3.12的日志模块
         )
+        print(img_path)
         try:
             result = reader.readtext(
-                image_path=img_path,
+                img_path,
                 adjust_contrast=True,
                 detail=0,
                 paragraph=True  # 3.12下paragraph参数更稳定，合并连续文本
