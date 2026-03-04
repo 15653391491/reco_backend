@@ -16,13 +16,15 @@ class ProcessLabel:
     def process(self, label):
         """
         处理标签
-        :param labels:
+        :param labels: 标签
         :return:
         """
         # --- 获取标签信息 ---
         # 主子表
-        minSub = label.get("minSub")
-        if minSub == "1":
-            ProcessMinLabel(source_path=self.source_path, scale=self.scale).process(label)
-        elif minSub == "2":
-            ProcessSubLabel(source_path=self.source_path, scale=self.scale).process(label)
+        min_sub = label.get("minSub", "1")
+        if min_sub == "1":
+            return ProcessMinLabel(source_path=self.source_path, scale=self.scale).process(label)
+        elif min_sub == "2":
+            return ProcessSubLabel(source_path=self.source_path, scale=self.scale).process(label)
+        else:
+            raise ValueError("处理失败")
