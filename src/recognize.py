@@ -5,10 +5,9 @@ import json
 import os
 
 from src.websocket_server import start_websocket_server
-from src.imgTools.img_tools import base64_to_png, crop_image_by_crop
+from src.tools.img_tools import base64_to_png
 from src.settings import STATIC_PATH
-from src.imgTools.img_to_text import ImageToText
-from src.labelTools.process_label import ProcessLabel
+from src.processLabels.process_label import ProcessLabel
 
 
 class Recognize:

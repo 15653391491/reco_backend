@@ -3,9 +3,9 @@
 """
 import os
 
-from src.imgTools.img_to_text import ImageToText
 from src.settings import STATIC_PATH
-from src.imgTools.img_tools import crop_image_by_crop
+from src.tools.img_tools import crop_image_by_crop
+from src.recognizes import RecognizeImg
 
 
 class ProcessMinLabel:
@@ -42,24 +42,9 @@ class ProcessMinLabel:
         }
         crop_image_by_crop(**crop_params)
         # 识别
-        result = self.recognize(file_path=part_path, field_type=fieldType)
+        result = RecognizeImg(reco_type=fieldType).recognize_img(img_path=part_path)
         return {
             "value": result,
             "field": name,
             "fieldName": fieldName,
         }
-
-    def recognize(self, **kwargs) -> str:
-        """
-        识别
-        :param kwargs:
-        :return:
-        """
-        # 识别路径
-        file_path = kwargs.get("file_path")
-        # 识别类型
-        field_type = kwargs.get("field_type")
-        result = ""
-        if field_type == "3":
-            result = ImageToText().recognize(file_path)
-        return result

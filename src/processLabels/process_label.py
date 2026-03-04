@@ -4,8 +4,8 @@
 import os
 
 from src.settings import STATIC_PATH
-from src.labelTools.process_min_label import ProcessMinLabel
-from src.labelTools.process_sub_label import ProcessSubLabel
+from src.processLabels.process_min_label import ProcessMinLabel
+from src.processLabels.process_sub_label import ProcessSubLabel
 
 
 class ProcessLabel:
