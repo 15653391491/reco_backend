@@ -2,6 +2,8 @@ import base64
 import cv2
 import os
 
+from src.settings import STATIC_PATH
+
 
 def base64_to_png(base64_str, save_path):
     """
@@ -54,12 +56,12 @@ def save_image(img_data, save_path):
         f.write(img_data)
 
 
-def crop_image_by_coords(image_path, save_path, x, y, width, height, scale=1):
+def crop_image_by_crop(**kwargs):
     """
     使用OpenCV根据坐标和宽高裁剪图片并保存
 
-    Args:
-        image_path (str): 原始图片的路径（如 "./input.jpg"）
+    kwargs:
+        source_path (str): 原始图片的路径（如 "./input.jpg"）
         save_path (str): 裁剪后图片的保存路径（如 "./cropped.png"）
         x (int): 裁剪区域的起始横坐标（左上角）
         y (int): 裁剪区域的起始纵坐标（左上角）
@@ -70,12 +72,19 @@ def crop_image_by_coords(image_path, save_path, x, y, width, height, scale=1):
     Returns:
         bool: 裁剪成功返回True，失败返回False
     """
+    source_path = kwargs.get("source_path", os.path.join(STATIC_PATH, "source.png"))
+    save_path = kwargs.get("save_path", os.path.join(STATIC_PATH, "cropped.png"))
+    x = kwargs.get("x", 0)
+    y = kwargs.get("y", 0)
+    width = kwargs.get("width", 0)
+    height = kwargs.get("height", 0)
+    scale = kwargs.get("scale", 1.0)
     try:
         # 1. 读取图片
         # cv2.IMREAD_UNCHANGED 保留图片的透明度通道（如有）
-        img = cv2.imread(image_path, cv2.IMREAD_UNCHANGED)
+        img = cv2.imread(source_path, cv2.IMREAD_UNCHANGED)
         if img is None:
-            raise ValueError(f"无法读取图片，请检查路径：{image_path}")
+            raise ValueError(f"无法读取图片，请检查路径：{source_path}")
 
         # 2. 获取图片原始尺寸
         img_height, img_width = img.shape[:2]

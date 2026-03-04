@@ -5,9 +5,9 @@ import json
 import os
 
 from src.websocket_server import start_websocket_server
-from src.img_tools import base64_to_png, crop_image_by_coords
+from src.imgTools.img_tools import base64_to_png, crop_image_by_crop
 from src.settings import STATIC_PATH
-from src.img_to_text import ImageToText
+from src.imgTools.img_to_text import ImageToText
 
 
 class Recognize:
@@ -31,16 +31,34 @@ class Recognize:
         result_list = []
         # --- 处理标签 ---
         for label in labels:
-            rangeInfo = label.get("rangeInfo")
-            x = rangeInfo.get("x")
-            y = rangeInfo.get("y")
-            width = rangeInfo.get("width")
-            height = rangeInfo.get("height")
+            # --- 获取标签信息 ---
+            # 主子表
+            minSub = label.get("minSub")
             name = label.get("field")
             fieldName = label.get("fieldName")
+            subName = label.get("subName")
+            # 方向
+            direction = label.get("direction")
+            # 偏移量
+            offset = label.get("offset")
+            # 最大偏移量
+            maxOffset = label.get("maxOffset")
+            # 字段类型
+            fieldType = label.get("fieldType")
+            # 处理区域信息
+            rangeInfo = label.get("rangeInfo")
             part_path = os.path.join(STATIC_PATH, f"{name}.png")
+            crop_params = {
+                "source_path": source_path,
+                "save_path": os.path.join(STATIC_PATH, f"{name}.png"),
+                "x": rangeInfo.get("x"),
+                "y": rangeInfo.get("y"),
+                "width": rangeInfo.get("width"),
+                "height": rangeInfo.get("height"),
+                "scale": scale,
+            }
             # 裁剪
-            crop_image_by_coords(source_path, part_path, x, y, width, height, scale)
+            crop_image_by_crop(**crop_params)
             result = self.recognize(part_path)
             result_dict = {
                 "value": result,
@@ -49,9 +67,6 @@ class Recognize:
             }
             result_list.append(result_dict)
         return json.dumps(result_list)
-
-    # def recognize(self, img_path):
-    #     return img_path
 
     @staticmethod
     def recognize(img_path):
