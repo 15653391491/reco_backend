@@ -13,6 +13,7 @@
 - 8 - 图片
 """
 from src.recognizes.img_to_text import ImageToText
+from src.tools.img_tools import delete_image_by_path
 
 
 class RecognizeImg:
@@ -30,4 +31,5 @@ class RecognizeImg:
         result = ""
         if self.reco_type == "3":
             result = ImageToText().recognize(img_path)
+        delete_image_by_path(img_path)
         return result

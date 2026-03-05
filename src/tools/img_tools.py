@@ -127,3 +127,16 @@ def crop_image_by_crop(**kwargs):
     except Exception as e:
         print(f"裁剪失败：{str(e)}")
         return False
+
+
+def delete_image_by_path(image_path):
+    """
+    通过图片路径删除图片
+    :param image_path:
+    :return:
+    """
+    if os.path.exists(image_path):
+        os.remove(image_path)
+        return f"成功删除图片->{image_path}"
+    else:
+        raise ValueError("图片不存在")
