@@ -14,7 +14,7 @@
 """
 from src.recognizes.img_to_text import ImageToText
 from src.tools.img_tools import delete_image_by_path
-
+from src.settings import DEBUG
 
 class RecognizeImg:
     reco_type = "3"
@@ -31,5 +31,6 @@ class RecognizeImg:
         result = ""
         if self.reco_type == "3":
             result = ImageToText().recognize(img_path)
-        delete_image_by_path(img_path)
+        if not DEBUG:
+            delete_image_by_path(img_path)
         return result

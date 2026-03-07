@@ -1,5 +1,6 @@
 import os
 
+DEBUG = True
 BATH_PATH = os.path.dirname(os.path.abspath(__file__))
 STATIC_PATH = os.path.join(BATH_PATH, "static")
 if __name__ == '__main__':
