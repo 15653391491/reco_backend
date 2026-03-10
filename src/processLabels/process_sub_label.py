@@ -30,6 +30,14 @@ class ProcessSubLabel:
         result = []
         if direction == "1":
             result = self.no_crop(label=label)
+        elif direction == "2":
+            result = self.up_crop(label=label)
+        elif direction == "3":
+            result = self.down_crop(label=label)
+        elif direction == "4":
+            result = self.left_crop(label=label)
+        elif direction == "5":
+            result = self.right_crop(label=label)
         return {
             "field": name,
             "fieldName": field_name,
@@ -99,7 +107,7 @@ class ProcessSubLabel:
                 "source_path": self.source_path,
                 "save_path": part_path,
                 "x": range_info.get("x"),
-                "y": float(range_info.get("y")) + float(offset),
+                "y": float(range_info.get("y")) + i * float(offset),
                 "width": range_info.get("width"),
                 "height": range_info.get("height"),
                 "scale": self.scale,
@@ -110,6 +118,7 @@ class ProcessSubLabel:
                 "row": i,
                 "value": result
             })
+        return result_list
 
     def up_crop(self, **kwargs):
         """
@@ -139,7 +148,7 @@ class ProcessSubLabel:
                 "source_path": self.source_path,
                 "save_path": part_path,
                 "x": range_info.get("x"),
-                "y": float(range_info.get("y")) - float(offset),
+                "y": float(range_info.get("y")) - i * float(offset),
                 "width": range_info.get("width"),
                 "height": range_info.get("height"),
                 "scale": self.scale,
@@ -150,6 +159,7 @@ class ProcessSubLabel:
                 "row": i,
                 "value": result
             })
+        return result_list
 
     def left_crop(self, **kwargs):
         """
@@ -178,7 +188,7 @@ class ProcessSubLabel:
             crop_params = {
                 "source_path": self.source_path,
                 "save_path": part_path,
-                "x": float(range_info.get("x")) - float(offset),
+                "x": float(range_info.get("x")) - i * float(offset),
                 "y": range_info.get("y"),
                 "width": range_info.get("width"),
                 "height": range_info.get("height"),
@@ -190,6 +200,7 @@ class ProcessSubLabel:
                 "row": i,
                 "value": result
             })
+        return result_list
 
     def right_crop(self, **kwargs):
         """
@@ -218,7 +229,7 @@ class ProcessSubLabel:
             crop_params = {
                 "source_path": self.source_path,
                 "save_path": part_path,
-                "x": float(range_info.get("x")) + float(offset),
+                "x": float(range_info.get("x")) + i * float(offset),
                 "y": range_info.get("y"),
                 "width": range_info.get("width"),
                 "height": range_info.get("height"),
@@ -230,3 +241,4 @@ class ProcessSubLabel:
                 "row": i,
                 "value": result
             })
+        return result_list
