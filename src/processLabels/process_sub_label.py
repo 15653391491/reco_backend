@@ -43,6 +43,7 @@ class ProcessSubLabel:
             "fieldName": field_name,
             "value": result,
             "subName": sub_name,
+            "minSub": "2"
         }
 
     def no_crop(self, **kwargs):

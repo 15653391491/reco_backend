@@ -47,4 +47,5 @@ class ProcessMinLabel:
             "value": result,
             "field": name,
             "fieldName": fieldName,
+            "minSub": "1"
         }
