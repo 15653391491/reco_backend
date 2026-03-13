@@ -5,5 +5,6 @@ from src.detect import ModelDetecter
 
 model_path = os.path.join(*[MODEL_PATH, "best.pt"])
 md = ModelDetecter(model_path)
-car_path = os.path.join(*[STATIC_PATH, "car.jpg"])
-md.detect(car_path)
+car_path = os.path.join(*[STATIC_PATH, "img.png"])
+result_list = md.detect(car_path)
+print(result_list)
