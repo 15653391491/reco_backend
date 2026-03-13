@@ -6,7 +6,7 @@
 from ultralytics import YOLO
 import os
 
-from src.tools.path_tools import walk_img, move_file, generate_img_name, clean
+from src.tools import walk_img, move_file, generate_img_name, clean
 from src.settings import STATIC_PATH
 
 
@@ -16,6 +16,12 @@ class ModelDetecter:
     """
 
     def __init__(self, model_path, result_path=None):
+        """
+        模型检测
+        Args:
+            model_path: 模型路径
+            result_path: 结果路径 默认路径在src.static.result下
+        """
         if result_path is None:
             result_path = os.path.join(*[STATIC_PATH, "result"])
         self.model = YOLO(model_path)
@@ -24,6 +30,8 @@ class ModelDetecter:
     def detect(self, img_path):
         """
         检测
+        Args:
+            img_path: 图片路径
         """
         result = self.model.predict(source=img_path, save=True, conf=0.3)
         result_list = []

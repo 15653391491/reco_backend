@@ -99,3 +99,4 @@ gunicorn.log
 *.png
 
 src/models
+src/static
