@@ -12,7 +12,7 @@
 - 7 - 多选
 - 8 - 图片
 """
-from src.recognizes.img_to_text import ImageToText
+from src.detect.img_to_text import ImageToText
 from src.tools.img_tools import delete_image_by_path
 from src.settings import DEBUG
 
