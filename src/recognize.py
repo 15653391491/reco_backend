@@ -20,20 +20,26 @@ class Recognize:
         data = json.loads(message)
         # base64格式的图片
         img_base64 = data.get('imgBase64')
-        # 标签信息包括标签的字段名 字段 以及标签区域信息
-        labels = data.get("labels")
         # 图片缩放比
         scale = data.get("scale")
-        # --- 保存图片 ---
-        source_path = os.path.join(STATIC_PATH, "source.png")
-        base64_to_png(img_base64, source_path)
-        # 结果列表
-        result_list = []
-        # --- 处理标签 ---
-        for label in labels:
-            result_dict = ProcessLabel(source_path=source_path, scale=scale).process(label)
-            result_list.append(result_dict)
-        return json.dumps(result_list)
+        # 识别类型 1 - 标签识别 2 - 物品识别
+        reco_type = data.get("recoType", "1")
+        if reco_type == "1":
+            # 标签信息包括标签的字段名 字段 以及标签区域信息
+            labels = data.get("labels")
+            # --- 保存图片 ---
+            source_path = os.path.join(STATIC_PATH, "source.png")
+            base64_to_png(img_base64, source_path)
+            # 结果列表
+            result_list = []
+            # --- 处理标签 ---
+            for label in labels:
+                result_dict = ProcessLabel(source_path=source_path, scale=scale).process(label)
+                result_list.append(result_dict)
+            return json.dumps(result_list)
+        elif reco_type == "2":
+            pass
+        return ""
 
     def run(self):
         """
