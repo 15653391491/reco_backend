@@ -220,3 +220,33 @@ def crop_square_with_padding(image_path, x1, y1, width, height, save_path=None):
         print(f"带黑色填充的正方形图片已保存至：{save_path}")
 
     return canvas
+
+
+def image_to_base64(image_path, output_txt_path=None):
+    """
+    将图片转换为 Base64 编码
+    :param image_path: 图片文件的路径（必填）
+    :param output_txt_path: 可选，Base64 编码保存到的文本文件路径
+    :return: 图片的 Base64 编码字符串
+    """
+    try:
+        # 以二进制模式读取图片文件
+        with open(image_path, 'rb') as image_file:
+            # 读取图片内容并编码为 Base64
+            base64_encoded = base64.b64encode(image_file.read()).decode('utf-8')
+
+        # 如果指定了输出文件，将 Base64 编码保存到文本文件
+        if output_txt_path:
+            with open(output_txt_path, 'w', encoding='utf-8') as txt_file:
+                txt_file.write(base64_encoded)
+            print(f"Base64 编码已保存到：{output_txt_path}")
+
+        print("图片转 Base64 成功！")
+        return base64_encoded
+
+    except FileNotFoundError:
+        print(f"错误：找不到图片文件 {image_path}")
+        return None
+    except Exception as e:
+        print(f"转换失败：{str(e)}")
+        return None
