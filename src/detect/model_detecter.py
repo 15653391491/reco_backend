@@ -6,8 +6,8 @@
 from ultralytics import YOLO
 import os
 
-from src.tools import walk_img, move_file, generate_img_name, clean
-from src.settings import STATIC_PATH
+from src.tools import walk_img, move_file, generate_img_name, clean, delete_image_by_path
+from src.settings import STATIC_PATH, DEBUG
 
 
 class ModelDetecter:
@@ -63,8 +63,11 @@ class ModelDetecter:
         """
         result = walk_img("runs")
         for res in result:
-            img_name = res.split("/")[-1]
-            suffix = img_name.split(".")[-1]
-            new_img_name = generate_img_name(suffix=f".{suffix}", prefix="detect_")
-            move_file(res, os.path.join(str(self.result_path), new_img_name))
+            if DEBUG:
+                img_name = os.path.basename(res)
+                suffix = img_name.split(".")[-1]
+                new_img_name = generate_img_name(suffix=f".{suffix}", prefix="detect_")
+                move_file(res, os.path.join(str(self.result_path), new_img_name))
+            else:
+                delete_image_by_path(res)
         clean("runs")
