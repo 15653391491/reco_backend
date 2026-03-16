@@ -5,9 +5,10 @@ import json
 import os
 
 from src.websocket_server import start_websocket_server
-from src.img_tools import base64_to_png, crop_image_by_coords
-from src.settings import STATIC_PATH
-from src.img_to_text import ImageToText
+from src.tools.img_tools import base64_to_png
+from src.settings import STATIC_PATH, MODEL_PATH
+from src.processLabels.process_label import ProcessLabel
+from src.detect import ModelDetecter
 
 
 class Recognize:
@@ -20,47 +21,29 @@ class Recognize:
         data = json.loads(message)
         # base64格式的图片
         img_base64 = data.get('imgBase64')
-        # 标签信息包括标签的字段名 字段 以及标签区域信息
-        labels = data.get("labels")
         # 图片缩放比
         scale = data.get("scale")
+        # 识别类型 1 - 标签识别 2 - 物品识别
+        reco_type = data.get("recoType", "1")
         # --- 保存图片 ---
         source_path = os.path.join(STATIC_PATH, "source.png")
         base64_to_png(img_base64, source_path)
-        # 结果列表
-        result_list = []
-        # --- 处理标签 ---
-        for label in labels:
-            rangeInfo = label.get("rangeInfo")
-            x = rangeInfo.get("x")
-            y = rangeInfo.get("y")
-            width = rangeInfo.get("width")
-            height = rangeInfo.get("height")
-            name = label.get("field")
-            fieldName = label.get("fieldName")
-            part_path = os.path.join(STATIC_PATH, f"{name}.png")
-            # 裁剪
-            crop_image_by_coords(source_path, part_path, x, y, width, height, scale)
-            result = self.recognize(part_path)
-            result_dict = {
-                "value": result,
-                "field": name,
-                "fieldName": fieldName,
-            }
-            result_list.append(result_dict)
-        return json.dumps(result_list)
-
-    # def recognize(self, img_path):
-    #     return img_path
-
-    @staticmethod
-    def recognize(img_path):
-        """
-        识别
-        :param img_path: 图片路径
-        :return: value: 字段识别结果
-        """
-        return ImageToText().recognize(img_path)
+        if reco_type == "1":
+            # 标签信息包括标签的字段名 字段 以及标签区域信息
+            labels = data.get("labels")
+            # 结果列表
+            result_list = []
+            # --- 处理标签 ---
+            for label in labels:
+                result_dict = ProcessLabel(source_path=source_path, scale=scale).process(label)
+                result_list.append(result_dict)
+            return json.dumps(result_list)
+        elif reco_type == "2":
+            model_path = os.path.join(MODEL_PATH, "best.pt")
+            md = ModelDetecter(model_path=model_path)
+            result_list = md.detect(source_path)
+            return json.dumps(result_list)
+        return ""
 
     def run(self):
         """

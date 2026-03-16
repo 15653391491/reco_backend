@@ -3,9 +3,8 @@ import logging
 from typing import Callable, Optional
 import websockets
 from websockets.exceptions import ConnectionClosedOK
-from websockets.server import WebSocketServerProtocol
 
-MAX_MESSAGE_SIZE = 5 * 1024 * 1024  # 5,242,880 字节
+MAX_MESSAGE_SIZE = 15 * 1024 * 1024  # 5,242,880 字节
 # 配置日志（替代print，更规范）
 logging.basicConfig(
     level=logging.INFO,
@@ -64,7 +63,7 @@ class GenericWebSocketServer:
         self.message_handler = handler
         logger.info("消息处理策略已动态更新")
 
-    async def _handle_client_connection(self, websocket: WebSocketServerProtocol):
+    async def _handle_client_connection(self, websocket):
         """内部方法：处理单个客户端连接（封装细节）"""
         client_id = id(websocket)
         logger.info(f"客户端[{client_id}] 已连接")

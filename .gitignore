@@ -3,7 +3,6 @@
 __pycache__/
 *.py[cod]
 *$py.class
-
 # 分发/打包相关
 *.egg-info/
 dist/
@@ -98,3 +97,6 @@ gunicorn.log
 # Nginx/Apache 配置（本地测试用）
 *.conf.local
 *.png
+
+src/models
+src/static
