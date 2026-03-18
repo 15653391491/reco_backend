@@ -50,10 +50,3 @@ class ImageToText:
         :return:
         """
         return MODEL_PATH
-        # sys_name = platform.system()
-        # if sys_name == "Windows":
-        #     return os.path.join(os.path.expanduser('~'), '.EasyOCR', 'model')
-        # elif sys_name == "Darwin" or "iOS" in sys.platform:  # iOS/Pythonista识别标识
-        #     return os.path.join(os.path.expanduser('~'), 'Documents', 'EasyOCR_Models')
-        # else:
-        #     return os.path.join(os.path.expanduser('~'), '.EasyOCR', 'model')
