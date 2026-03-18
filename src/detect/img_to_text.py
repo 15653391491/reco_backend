@@ -8,10 +8,9 @@ import os
 import sys
 import easyocr
 
+from src.settings import MODEL_PATH
 # 校验Python版本（确保3.12+）
 assert sys.version_info >= (3, 12), "请使用Python 3.12及以上版本"
-
-from src.settings import STATIC_PATH
 
 
 class ImageToText:
@@ -50,10 +49,11 @@ class ImageToText:
         获取模型路径
         :return:
         """
-        sys_name = platform.system()
-        if sys_name == "Windows":
-            return os.path.join(os.path.expanduser('~'), '.EasyOCR', 'model')
-        elif sys_name == "Darwin" or "iOS" in sys.platform:  # iOS/Pythonista识别标识
-            return os.path.join(os.path.expanduser('~'), 'Documents', 'EasyOCR_Models')
-        else:
-            return os.path.join(os.path.expanduser('~'), '.EasyOCR', 'model')
+        return MODEL_PATH
+        # sys_name = platform.system()
+        # if sys_name == "Windows":
+        #     return os.path.join(os.path.expanduser('~'), '.EasyOCR', 'model')
+        # elif sys_name == "Darwin" or "iOS" in sys.platform:  # iOS/Pythonista识别标识
+        #     return os.path.join(os.path.expanduser('~'), 'Documents', 'EasyOCR_Models')
+        # else:
+        #     return os.path.join(os.path.expanduser('~'), '.EasyOCR', 'model')

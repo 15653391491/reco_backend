@@ -11,22 +11,25 @@ import sys
 # 校验Python版本（确保3.12+）
 assert sys.version_info >= (3, 12), "请使用Python 3.12及以上版本"
 
-from src.settings import STATIC_PATH
-
+from src.settings import STATIC_PATH, MODEL_PATH
 
 # ===================== 仅需修改图片路径 =====================
-img_path = os.path.join(STATIC_PATH,"img.png")
+img_path = os.path.join(STATIC_PATH, "img.png")
+
+
 # ===========================================================
 
 # 跨平台模型路径适配（自动识别系统）
 def get_model_path():
-    sys_name = platform.system()
-    if sys_name == "Windows":
-        return os.path.join(os.path.expanduser('~'), '.EasyOCR', 'model')
-    elif sys_name == "Darwin" or "iOS" in sys.platform:  # iOS/Pythonista识别标识
-        return os.path.join(os.path.expanduser('~'), 'Documents', 'EasyOCR_Models')
-    else:
-        return os.path.join(os.path.expanduser('~'), '.EasyOCR', 'model')
+    return MODEL_PATH
+    # sys_name = platform.system()
+    # if sys_name == "Windows":
+    #     # return os.path.join(os.path.expanduser('~'), '.EasyOCR', 'model')
+    # return
+    # elif sys_name == "Darwin" or "iOS" in sys.platform:  # iOS/Pythonista识别标识
+    #     return os.path.join(os.path.expanduser('~'), 'Documents', 'EasyOCR_Models')
+    # else:
+    #     return os.path.join(os.path.expanduser('~'), '.EasyOCR', 'model')
 
 
 # 初始化OCR（3.12兼容配置）

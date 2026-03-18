@@ -4,7 +4,7 @@ import os
 import sys
 from flask import Flask, send_from_directory
 
-from src.settings import DEBUG
+from src.settings import DEBUG, STATIC_PATH
 from .api import Api
 
 # ===================== 核心配置 =====================
@@ -54,19 +54,19 @@ def run_server():
     import time
     time.sleep(1)
     api = Api()
+    icon_path = os.path.abspath(os.path.join(STATIC_PATH, "icon.ico"))
     # 4. 创建 pywebview 窗口（原生 WebView，完美渲染 Vite 页面）
-    window = webview.create_window(
-        title="Vite 桌面应用",
+    webview.create_window(
+        title="识别",
         url=f"http://localhost:{PORT}",
         width=1380,
         height=800,
         resizable=True,
         text_select=False,
-        js_api=api
+        js_api=api,
     )
-
     # 启动窗口（阻塞主线程，窗口关闭后程序退出）
-    webview.start(debug=DEBUG)
+    webview.start(debug=DEBUG, icon=icon_path)
     sys.exit(0)
 
 
