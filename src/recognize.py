@@ -51,3 +51,6 @@ class Recognize:
         :return:
         """
         start_websocket_server("0.0.0.0", 1213, self.handle_message)
+
+if __name__ == '__main__':
+    Recognize().run()

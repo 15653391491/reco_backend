@@ -1,5 +1,5 @@
 from src.recognize import Recognize
-from src.html.view import run_server
+from src.html_server.view import run_server
 import threading
 
 
