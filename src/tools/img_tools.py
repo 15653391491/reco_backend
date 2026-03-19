@@ -138,8 +138,7 @@ def crop_image_by_crop(**kwargs):
         return True
 
     except Exception as e:
-        print(f"裁剪失败：{str(e)}")
-        return False
+        raise ValueError(f"裁剪失败：{str(e)}")
 
 
 def crop_square_with_padding(image_path, x1, y1, width, height, save_path=None):
