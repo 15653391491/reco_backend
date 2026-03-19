@@ -104,7 +104,14 @@ def crop_image_by_crop(**kwargs):
         print(f"原始图片尺寸：宽={img_width}, 高={img_height}")
 
         # 3. 验证裁剪参数的合法性
-        if x < 0 or y < 0 or width <= 0 or height <= 0:
+        if width < 0:
+            x = x + width
+            width = abs(width)
+        if height < 0:
+            y = y + height
+            height = abs(height)
+
+        if x < 0 or y < 0 or width == 0 or height == 0:
             raise ValueError("坐标和宽高必须为正整数")
 
         # 计算裁剪区域的结束坐标
