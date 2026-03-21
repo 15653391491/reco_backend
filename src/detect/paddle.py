@@ -9,12 +9,13 @@ from src.settings import MODEL_PATH
 
 # ===================== 全局初始化（只执行一次）=====================
 os.environ["PADDLE_PDX_CACHE_HOME"] = MODEL_PATH
-os.environ['PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK'] = 'True'
+os.environ['PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK'] = 'False'
 os.environ['PYTHONWARNINGS'] = 'ignore'
 warnings.filterwarnings('ignore')
 
 # 提前导入并创建 OCR 实例
 from paddleocr import PaddleOCR
+
 GLOBAL_OCR_INSTANCE = PaddleOCR(
     use_textline_orientation=True,
     lang='ch',

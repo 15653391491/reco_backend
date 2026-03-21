@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Python项目打包成EXE的自动化脚本
-适配：main.py在根目录、调用根目录reco.spec、打包src下的静态资源
+适配：main.py在根目录、调用根目录reco.spec、打包src下的静态资源+OCR模型
 放置路径：src/pack_exe.py
 """
 import os
@@ -22,12 +22,63 @@ ENTRY_FILE = PROJECT_ROOT / "main.py"
 SPEC_FILE = PROJECT_ROOT / "reco.spec"
 # 打包输出目录（根目录/dist/）
 DIST_DIR = PROJECT_ROOT / "dist"
+# 新增：OCR模型目录（对应你的official_models）
+MODEL_DIR = PROJECT_ROOT / "src" / "models" / "official_models"
+
+# 适配Windows编码：优先使用GBK，兼容中文
+DEFAULT_ENCODING = 'gbk' if sys.platform == 'win32' else 'utf-8'
 
 
-# =========================================================================
+# ===================== 新增：PaddleOCR配置兜底复制 =====================
+def copy_paddle_configs():
+    """打包完成后，手动补全PaddleOCR/paddlex配置文件（解决pipeline找不到问题）"""
+    exe_dist_dir = DIST_DIR / "reco"
+    if not exe_dist_dir.exists():
+        print("⚠️  EXE输出目录不存在，跳过Paddle配置复制")
+        return
 
+    # 1. 复制PaddleOCR _pipelines配置
+    try:
+        import paddleocr
+        paddleocr_path = Path(paddleocr.__file__).parent
+        src_pipelines = paddleocr_path / "_pipelines"
+        dst_pipelines = exe_dist_dir / "paddleocr/_pipelines"
+
+        if src_pipelines.exists():
+            # 确保目标目录存在
+            os.makedirs(dst_pipelines.parent, exist_ok=True)
+            # 复制配置文件（覆盖已存在的）
+            shutil.copytree(src_pipelines, dst_pipelines, dirs_exist_ok=True)
+            print(f"✅ 兜底复制：PaddleOCR配置 → {dst_pipelines}")
+        else:
+            print(f"⚠️  未找到PaddleOCR配置目录：{src_pipelines}")
+    except ImportError:
+        print("⚠️  未安装paddleocr，跳过配置复制")
+    except Exception as e:
+        print(f"⚠️  复制PaddleOCR配置失败：{str(e)}")
+
+    # 2. 复制paddlex inference/pipelines配置
+    try:
+        import paddlex
+        paddlex_path = Path(paddlex.__file__).parent
+        src_paddlex = paddlex_path / "inference/pipelines"
+        dst_paddlex = exe_dist_dir / "paddlex/inference/pipelines"
+
+        if src_paddlex.exists():
+            os.makedirs(dst_paddlex.parent, exist_ok=True)
+            shutil.copytree(src_paddlex, dst_paddlex, dirs_exist_ok=True)
+            print(f"✅ 兜底复制：Paddlex配置 → {dst_paddlex}")
+        else:
+            print(f"⚠️  未找到Paddlex配置目录：{src_paddlex}")
+    except ImportError:
+        print("⚠️  未安装paddlex，跳过配置复制")
+    except Exception as e:
+        print(f"⚠️  复制Paddlex配置失败：{str(e)}")
+
+
+# ===================== 原有函数优化（新增模型检查） =====================
 def check_environment():
-    """检查打包环境和依赖"""
+    """检查打包环境和依赖（新增模型目录检查）"""
     print("=" * 50)
     print("🔍 开始检查打包环境")
     print("=" * 50)
@@ -39,10 +90,13 @@ def check_environment():
     except ImportError:
         print("❌ PyInstaller 未安装，正在自动安装...")
         try:
+            # 安装时指定编码，避免中文日志报错
             subprocess.check_call(
                 [sys.executable, "-m", "pip", "install", "pyinstaller"],
                 stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE
+                stderr=subprocess.PIPE,
+                encoding=DEFAULT_ENCODING,
+                errors='ignore'
             )
             print("✅ PyInstaller 安装完成")
         except Exception as e:
@@ -65,7 +119,8 @@ def check_environment():
     check_dirs = [
         SRC_DIR / "static",  # src/static
         SRC_DIR / "html_server" / "dist",  # src/html_server/dist
-        SRC_DIR / "models"  # src/models
+        SRC_DIR / "models",  # src/models
+        MODEL_DIR,  # 新增：检查OCR模型目录
     ]
     for dir_path in check_dirs:
         if dir_path.exists():
@@ -80,18 +135,20 @@ def check_environment():
 
 
 def run_pack():
-    """执行打包命令（调用根目录的reco.spec）"""
+    """执行打包命令（调用根目录的reco.spec，新增配置兜底复制）"""
     print("🚀 开始打包EXE文件...")
     try:
         # 切换到项目根目录执行打包（避免路径错乱）
         os.chdir(PROJECT_ROOT)
 
         # 调用PyInstaller执行spec文件打包
+        # 关键修改：改用DEFAULT_ENCODING（GBK），并忽略无法解码的字符
         result = subprocess.run(
             [sys.executable, "-m", "PyInstaller", str(SPEC_FILE), "--clean"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            encoding="utf-8"
+            encoding=DEFAULT_ENCODING,  # 替换utf-8为gbk（Windows）
+            errors='ignore'  # 忽略无法解码的字符，避免中断
         )
 
         # 输出打包日志（便于排查问题）
@@ -99,9 +156,16 @@ def run_pack():
             print("📝 打包日志：")
             print(result.stdout)
 
+        # 输出错误日志（如有）
+        if result.stderr:
+            print("❌ 打包错误日志：")
+            print(result.stderr)
+
         # 检查打包是否成功
         if result.returncode == 0:
             print("\n🎉 打包成功！")
+            # 新增：自动补全PaddleOCR配置
+            copy_paddle_configs()
             # 查找生成的EXE文件
             exe_files = list(DIST_DIR.glob("**/*.exe"))
             if exe_files:
@@ -110,10 +174,10 @@ def run_pack():
                 print(f"💡 运行提示：直接双击 {exe_path.name} 即可启动程序")
             return True
         else:
-            print(f"❌ 打包失败！错误信息：{result.stderr}")
+            print(f"❌ 打包失败！错误码：{result.returncode}")
             return False
     except Exception as e:
-        print(f"❌ 打包过程异常：{e}")
+        print(f"❌ 打包过程异常：{str(e)}")
         return False
 
 
