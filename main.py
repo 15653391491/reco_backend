@@ -1,6 +1,7 @@
 from src.recognize import Recognize
 from src.html_server.view import run_server
 import threading
+from src.detect.paddle import UsePaddle
 
 
 def run_recognize_service():
@@ -9,6 +10,7 @@ def run_recognize_service():
 
 
 if __name__ == '__main__':
+    UsePaddle()
     # 1. 启动识别服务子线程（守护线程，随主线程退出）
     recognize_thread = threading.Thread(target=run_recognize_service, daemon=True)
     recognize_thread.start()
