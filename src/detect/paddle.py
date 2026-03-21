@@ -1,46 +1,75 @@
 """
-百度飞桨 OCR 识别（实例缓存版）
+百度飞桨 OCR 识别（实例缓存版 + 兼容路径/数组输入）
 """
 import os
 import warnings
+import cv2
+import numpy as np
 from src.settings import MODEL_PATH
 
 # ===================== 全局初始化（只执行一次）=====================
-# 1. 配置环境变量（程序启动时只执行一次）
-os.environ["PADDLE_PDX_CACHE_HOME"] = MODEL_PATH  # 模型下载到指定目录
-os.environ['PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK'] = 'True'  # 跳过连接检查
-os.environ['PYTHONWARNINGS'] = 'ignore'  # 关闭python警告
-warnings.filterwarnings('ignore')  # 关闭所有警告
+os.environ["PADDLE_PDX_CACHE_HOME"] = MODEL_PATH
+os.environ['PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK'] = 'True'
+os.environ['PYTHONWARNINGS'] = 'ignore'
+warnings.filterwarnings('ignore')
 
-# 2. 提前导入并创建 OCR 实例（缓存到全局，避免重复初始化）
+# 提前导入并创建 OCR 实例
 from paddleocr import PaddleOCR
-# 全局 OCR 实例（程序启动时创建一次，后续所有识别都复用）
-GLOBAL_OCR_INSTANCE = PaddleOCR(use_textline_orientation=True, lang='ch')
+GLOBAL_OCR_INSTANCE = PaddleOCR(
+    use_textline_orientation=True,
+    lang='ch',
+)
 
 
 class UsePaddle:
     def __init__(self):
-        # 初始化时直接复用全局实例，不重复创建
         self.ocr = GLOBAL_OCR_INSTANCE
 
-    def reco(self, img_path):
+    def reco(self, img_input):
         """
-        图片文字识别（复用已加载的模型，速度快）
-        :param img_path: 图片路径
+        图片文字识别（兼容：图片路径字符串 / numpy数组）
+        :param img_input: 图片路径 OR 裁剪后的numpy数组
         :return: 识别文本 / 识别失败
         """
         try:
-            # 只执行推理，不重新加载模型
-            result = self.ocr.predict(img_path)
-            if result and len(result) > 0:
-                # 兼容空列表/无rec_texts的情况
-                result_text = result[0].get("rec_texts", ["识别失败"])[0]
+            # 第一步：统一转换为PaddleOCR支持的BGR格式数组
+            if isinstance(img_input, str):
+                # 输入是路径：读取为BGR数组
+                img = cv2.imread(img_input)
+                if img is None:
+                    return "识别失败：图片路径不存在/无法读取"
+            elif isinstance(img_input, np.ndarray):
+                # 输入是数组：处理RGBA/灰度图 → 转BGR
+                img = img_input.copy()
+                # RGBA(4通道) → BGR(3通道)
+                if len(img.shape) == 3 and img.shape[2] == 4:
+                    img = cv2.cvtColor(img, cv2.COLOR_RGBA2BGR)
+                # 灰度图(2通道) → BGR(3通道)
+                elif len(img.shape) == 2:
+                    img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
             else:
-                result_text = "识别失败"
+                return f"识别失败：输入类型错误（仅支持路径/数组，当前是{type(img_input)}）"
+
+            # 第二步：执行识别
+            result = self.ocr.predict(img)
+
+            # 第三步：兼容两种返回格式
+            if not result or len(result) == 0:
+                return "识别失败：无结果"
+
+            # 格式1：路径输入 → 字典格式
+            if isinstance(result[0], dict):
+                result_text = result[0].get("rec_texts", ["识别失败"])[0]
+            # 格式2：数组输入 → 列表格式
+            elif isinstance(result[0], list):
+                result_text = result[0][0][1][0] if len(result[0]) > 0 else "识别失败"
+            else:
+                result_text = "识别失败：返回格式异常"
+
             return result_text
+
         except Exception as e:
-            # 增加异常捕获，避免单张图片识别失败导致整个程序崩溃
-            print(f"识别出错（图片：{img_path}）：{str(e)}")
+            print(f"识别出错（输入：{img_input}）：{str(e)}")
             return "识别失败"
 
 
@@ -49,13 +78,21 @@ if __name__ == '__main__':
     from src.settings import STATIC_PATH
     import os
 
-    # 1. 创建工具类实例（复用全局OCR）
     paddle_tool = UsePaddle()
 
-    # 2. 第一次识别（模型已加载，直接推理）
+    # 测试1：路径输入（原有逻辑，兼容）
     img_path1 = os.path.join(STATIC_PATH, 'OrdCode.png')
-    print("识别结果1：", paddle_tool.reco(img_path1))
+    print("识别结果1（路径）：", paddle_tool.reco(img_path1))
 
-    # 3. 第二次识别（复用同一个模型实例，速度极快）
-    img_path2 = os.path.join(STATIC_PATH, 'test2.png')
-    print("识别结果2：", paddle_tool.reco(img_path2))
+    # 测试2：数组输入（极速裁剪场景，新增兼容）
+    try:
+        # 模拟极速裁剪后的numpy数组
+        img_array = cv2.imread(img_path1)
+        cropped_array = img_array[10:100, 10:200]  # 裁剪一小块
+        print("识别结果2（数组）：", paddle_tool.reco(cropped_array))
+    except Exception as e:
+        print("数组识别报错：", str(e))
+
+    # 测试3：不存在的路径（异常处理）
+    img_path3 = os.path.join(STATIC_PATH, '不存在的图片.png')
+    print("识别结果3（异常）：", paddle_tool.reco(img_path3))

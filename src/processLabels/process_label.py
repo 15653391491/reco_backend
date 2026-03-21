@@ -3,9 +3,10 @@
 """
 import os
 
-from src.settings import STATIC_PATH
-from src.processLabels.process_min_label import ProcessMinLabel
-from src.processLabels.process_sub_label import ProcessSubLabel
+from src.settings import STATIC_PATH, DEBUG
+# from src.processLabels.process_min_label import ProcessMinLabel
+# from src.processLabels.process_sub_label import ProcessSubLabel
+from src.processLabels import ProcessMinLabelMemory, ProcessSubLabelMember, ProcessSubLabel, ProcessMinLabel
 
 
 class ProcessLabel:
@@ -22,9 +23,17 @@ class ProcessLabel:
         # --- 获取标签信息 ---
         # 主子表
         min_sub = label.get("minSub", "1")
-        if min_sub == "1":
-            return ProcessMinLabel(source_path=self.source_path, scale=self.scale).process(label)
-        elif min_sub == "2":
-            return ProcessSubLabel(source_path=self.source_path, scale=self.scale).process(label)
+        if DEBUG:
+            if min_sub == "1":
+                return ProcessMinLabel(source_path=self.source_path, scale=self.scale).process(label)
+            elif min_sub == "2":
+                return ProcessSubLabel(source_path=self.source_path, scale=self.scale).process(label)
+            else:
+                raise ValueError("处理失败")
         else:
-            raise ValueError("处理失败")
+            if min_sub == "1":
+                return ProcessMinLabelMemory(source_path=self.source_path, scale=self.scale).process(label)
+            elif min_sub == "2":
+                return ProcessSubLabelMember(source_path=self.source_path, scale=self.scale).process(label)
+            else:
+                raise ValueError("处理失败")
