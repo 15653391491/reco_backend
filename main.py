@@ -2,7 +2,9 @@ from src.recognize import Recognize
 from src.html_server.view import run_server
 import threading
 from src.detect.paddle import UsePaddle
-
+import os
+os.environ['PADDLE_DISABLE_ONEDNN'] = '1'
+os.environ['CUDA_VISIBLE_DEVICES'] = '-1'  # 强制使用CPU，避免GPU/oneDNN冲突
 
 def run_recognize_service():
     """启动识别服务（子线程运行）"""

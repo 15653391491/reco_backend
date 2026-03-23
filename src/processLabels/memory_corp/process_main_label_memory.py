@@ -41,6 +41,7 @@ class ProcessMinLabelMemory:
             "scale": self.scale,
         }
         result = crop_image_by_crop_memory(**crop_params)
+        print(f"result {result}")
         # 识别
         result = RecognizeImg(reco_type=fieldType).recognize_img(img_path=result)
         return {

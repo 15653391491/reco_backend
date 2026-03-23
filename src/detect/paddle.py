@@ -11,13 +11,22 @@ from src.settings import MODEL_PATH
 os.environ["PADDLE_PDX_CACHE_HOME"] = MODEL_PATH
 os.environ['PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK'] = 'False'
 os.environ['PYTHONWARNINGS'] = 'ignore'
-warnings.filterwarnings('ignore')
 
 # 提前导入并创建 OCR 实例
 from paddleocr import PaddleOCR
 
+# 文本检测模型
+text_detection_model_dir = os.path.join(MODEL_PATH, "official_models", "PP-OCRv5_server_det")
+# 文本识别模型
+text_recognition_model_dir = os.path.join(MODEL_PATH, "official_models", "PP-OCRv5_server_rec")
+# 文本行方向分类模型
+textline_orientation_model_dir = os.path.join(MODEL_PATH, "official_models", "PP-LCNet_x1_0_textline_ori")
+# 全局识别
 GLOBAL_OCR_INSTANCE = PaddleOCR(
     use_textline_orientation=True,
+    text_detection_model_dir=text_detection_model_dir,
+    text_recognition_model_dir=text_recognition_model_dir,
+    textline_orientation_model_dir=textline_orientation_model_dir,
     lang='ch',
 )
 

@@ -32,7 +32,6 @@ class ImageToText:
             download_enabled=download_enabled,  # 断网保护，仅用本地模型
             verbose=False  # 关闭冗余日志，适配3.12的日志模块
         )
-        print(img_path)
         try:
             result = reader.readtext(
                 img_path,

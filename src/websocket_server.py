@@ -5,7 +5,6 @@ import websockets
 from websockets.exceptions import ConnectionClosedOK
 
 MAX_MESSAGE_SIZE = 15 * 1024 * 1024  # 5,242,880 字节
-# 配置日志（替代print，更规范）
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s"
