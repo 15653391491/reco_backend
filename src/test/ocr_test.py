@@ -6,11 +6,11 @@ import sys
 from src.settings import MODEL_PATH
 
 # 1. 系统级禁用所有加速（优先级最高）
-os.environ["FLAGS_use_onednn"] = "False"
-os.environ["PADDLE_DISABLE_PIR"] = "True"
-os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
-os.environ["OMP_NUM_THREADS"] = "1"
-os.environ["MKL_NUM_THREADS"] = "1"
+# os.environ["FLAGS_use_onednn"] = "False"
+# os.environ["PADDLE_DISABLE_PIR"] = "True"
+# os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+# os.environ["OMP_NUM_THREADS"] = "1"
+# os.environ["MKL_NUM_THREADS"] = "1"
 
 # 2. 屏蔽所有警告
 import warnings

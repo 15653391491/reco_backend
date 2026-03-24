@@ -2,32 +2,28 @@
 百度飞桨 OCR 识别（实例缓存版 + 兼容路径/数组输入）
 """
 import os
-import warnings
 import cv2
 import numpy as np
+from paddleocr import PaddleOCR
+
 from src.settings import MODEL_PATH
 
 # ===================== 全局初始化（只执行一次）=====================
-os.environ["PADDLE_PDX_CACHE_HOME"] = MODEL_PATH
-os.environ['PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK'] = 'False'
-os.environ['PYTHONWARNINGS'] = 'ignore'
 
-# 提前导入并创建 OCR 实例
-from paddleocr import PaddleOCR
-
-# 文本检测模型
-text_detection_model_dir = os.path.join(MODEL_PATH, "official_models", "PP-OCRv5_server_det")
-# 文本识别模型
-text_recognition_model_dir = os.path.join(MODEL_PATH, "official_models", "PP-OCRv5_server_rec")
-# 文本行方向分类模型
-textline_orientation_model_dir = os.path.join(MODEL_PATH, "official_models", "PP-LCNet_x1_0_textline_ori")
+model_path = {
+    "det_model_dir": os.path.join(MODEL_PATH, "official_models", "PP-OCRv5_server_det"),
+    "rec_model_dir": os.path.join(MODEL_PATH, "official_models", "PP-OCRv5_server_rec"),
+    "cls_model_dir": os.path.join(MODEL_PATH, "official_models", "PP-LCNet_x1_0_textline_ori")
+}
 # 全局识别
 GLOBAL_OCR_INSTANCE = PaddleOCR(
-    use_textline_orientation=True,
-    text_detection_model_dir=text_detection_model_dir,
-    text_recognition_model_dir=text_recognition_model_dir,
-    textline_orientation_model_dir=textline_orientation_model_dir,
+    use_angle_cls=True,
     lang='ch',
+    use_gpu=False,
+    show_log=False,
+    det_model_dir=model_path.get("det_model_dir", None),
+    rec_model_dir=model_path.get("rec_model_dir", None),
+    cls_model_dir=model_path.get("cls_model_dir", None)
 )
 
 
@@ -61,7 +57,7 @@ class UsePaddle:
                 return f"识别失败：输入类型错误（仅支持路径/数组，当前是{type(img_input)}）"
 
             # 第二步：执行识别
-            result = self.ocr.predict(img)
+            result = self.ocr.ocr(img, cls=True)
 
             # 第三步：兼容两种返回格式
             if not result or len(result) == 0:
