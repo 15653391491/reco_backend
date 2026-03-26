@@ -22,9 +22,10 @@ def clean(path):
     清理训练数据
     """
     if not os.path.exists(path):
-        raise ValueError(f"目录{path}不存在")
-    shutil.rmtree(path, ignore_errors=True)
-    print(f"目录: {path} 清理完成")
+        print(f"目录{path}不存在")
+    else:
+        shutil.rmtree(path, ignore_errors=True)
+        print(f"目录: {path} 清理完成")
 
 
 def move_file(source_path, target_path):

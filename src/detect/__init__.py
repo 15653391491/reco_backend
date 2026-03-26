@@ -17,7 +17,7 @@ from src.tools.img_tools import delete_image_by_path
 from src.settings import DEBUG
 from .model_detecter import *
 from .paddle import UsePaddle
-
+from .model_detecter import ModelDetecter
 
 class RecognizeImg:
     reco_type = "3"

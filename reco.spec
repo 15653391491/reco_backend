@@ -1,59 +1,89 @@
+# -*- mode: python ; coding: utf-8 -*-
+import sys
+import os
+from PyInstaller.utils.hooks import collect_data_files, collect_all, collect_submodules
+
+CONDA_ENV = r'D:\soft\miniconda\envs\reco'
 block_cipher = None
 
-import os
-import shutil
-import sys
+def collect_paddle_deps():
+    dep_list = [
+        'paddle', 'paddleocr',
+        'cv2', 'numpy', 'scipy', 'imgaug', 'imageio',
+        'pyclipper', 'shapely', 'imghdr',
+        'ultralytics', 'cpuinfo',
+        'skimage', 'scikit-image'
+    ]
+    datas = []
+    binaries = []
+    hiddenimports = []
+    for dep in dep_list:
+        try:
+            d, b, h = collect_all(dep)
+            datas += d
+            binaries += b
+            hiddenimports += h
+        except:
+            pass
+    return datas, binaries, hiddenimports
 
-PROJECT_ROOT = "D:\\work_space\\reco_backend"
+paddle_datas, paddle_binaries, paddle_hiddenimports = collect_paddle_deps()
 
-SRC_DIR = os.path.join(PROJECT_ROOT, "src")
-STATIC_DIR = os.path.join(SRC_DIR, "static")
-HTML_SERVER_DIR = os.path.join(SRC_DIR, "html_server", "dist")
-MODELS_DIR = os.path.join(SRC_DIR, "models")
+# 强制收集 skimage 所有子模块（关键修复）
+skimage_subs = collect_submodules('skimage')
+skimage_morph_subs = collect_submodules('skimage.morphology')
 
-# 自动获取 Python DLL 路径
-PYTHON_DLL = os.path.join(sys.base_prefix, "python310.dll")
+# 复制必要 DLL
+dll_dirs = [
+    os.path.join(CONDA_ENV, 'Library', 'bin'),
+    os.path.join(CONDA_ENV, 'Lib\site-packages\scipy\.libs'),
+    os.path.join(CONDA_ENV, 'Lib\site-packages\paddle\libs'),
+    os.path.join(CONDA_ENV, 'Lib\site-packages\cv2\libs')
+]
+dll_dict = {}
+for d in dll_dirs:
+    if os.path.exists(d):
+        for f in os.listdir(d):
+            if f.endswith('.dll') and f not in dll_dict:
+                dll_dict[f] = os.path.join(d, f)
+for f, p in dll_dict.items():
+    paddle_binaries.append((p, '.'))
 
-# PaddleOCR 配置
-try:
-    import paddleocr
-    PADDLEOCR_ROOT = os.path.dirname(paddleocr.__file__)
-except ImportError:
-    PADDLEOCR_ROOT = ""
+cython_data = collect_data_files('Cython', subdir='Utility')
 
-PADDLEOCR_DATAS = []
-if PADDLEOCR_ROOT:
-    src_pipelines = os.path.join(PADDLEOCR_ROOT, "_pipelines")
-    if os.path.exists(src_pipelines):
-        PADDLEOCR_DATAS.append((src_pipelines, "paddleocr/_pipelines"))
-
+# ===================== 主配置 =====================
 a = Analysis(
     ['main.py'],
-    pathex=[PROJECT_ROOT, SRC_DIR],
-    binaries=[
-        (PYTHON_DLL, "."),  # 自动打包 python310.dll
-    ],
+    pathex=[sys.path[0], 'D:\\work_space\\reco_backend'],
+    binaries=paddle_binaries,
     datas=[
-        (STATIC_DIR, "static"),
-        (HTML_SERVER_DIR, "html_server/dist"),
-        (MODELS_DIR, "models"),
-        *PADDLEOCR_DATAS,
-    ],
+        ('src/static', 'src/static'),
+        ('src/models', 'src/models'),
+        ('src/html_server', 'src/html_server'),
+    ] + paddle_datas + cython_data,
+
     hiddenimports=[
-        'paddleocr',
-        'cv2',
-        'numpy',
-        'PIL',
+        # 基础
+        'paddle', 'paddleocr',
+        'pyclipper', 'imghdr',
+        'cpuinfo', 'py_cpuinfo',
         'ultralytics',
-        'torch',
-        'torchvision',
-        'webview'
+
+        # skimage 完整强制打包
+        'skimage',
+        'skimage.morphology',
+        'skimage.morphology._misc_cy',
+        'skimage.morphology._skeletonize',
+        'skimage.morphology.binary',
+        'skimage.morphology.misc',
+    ] + skimage_subs + skimage_morph_subs + paddle_hiddenimports,
+
+    excludes=[
+        'apted', 'dask', 'cupy', 'pybind11_builtins',
+        'scipy._lib.array_api_compat.dask',
+        'scipy._lib.array_api_compat.cupy',
     ],
-    hookspath=[],
-    runtime_hooks=[],
-    excludes=[],
     cipher=block_cipher,
-    noarchive=False,
 )
 
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
@@ -61,36 +91,12 @@ pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 exe = EXE(
     pyz,
     a.scripts,
-    exclude_binaries=False,
+    [],
+    exclude_binaries=True,
     name='reco',
-    debug=False,
-    bootloader_ignore_signals=False,
-    strip=False,
-    upx=True,
     console=True,
 )
 
 coll = COLLECT(
-    exe,
-    a.binaries,
-    a.zipfiles,
-    a.datas,
-    strip=False,
-    upx=True,
-    name='reco'
+    exe, a.binaries, a.zipfiles, a.datas, name='main'
 )
-
-# 自动复制配置
-def post_copy():
-    dist_dir = os.path.join(PROJECT_ROOT, "dist", "reco")
-    if not os.path.exists(dist_dir):
-        return
-
-    if PADDLEOCR_ROOT:
-        src = os.path.join(PADDLEOCR_ROOT, "_pipelines")
-        dst = os.path.join(dist_dir, "paddleocr", "_pipelines")
-        if os.path.exists(src) and not os.path.exists(dst):
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copytree(src, dst, dirs_exist_ok=True)
-
-post_copy()

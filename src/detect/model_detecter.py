@@ -9,7 +9,6 @@ import os
 from src.tools import walk_img, move_file, generate_img_name, clean, delete_image_by_path
 from src.settings import STATIC_PATH, DEBUG
 
-
 class ModelDetecter:
     """
     模型检测

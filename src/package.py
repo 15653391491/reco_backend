@@ -7,47 +7,32 @@ import shutil
 import time
 from pathlib import Path
 
-SRC_DIR = Path(__file__).parent.absolute()
-PROJECT_ROOT = SRC_DIR.parent.absolute()
-ENTRY_FILE = PROJECT_ROOT / "main.py"
-SPEC_FILE = PROJECT_ROOT / "reco.spec"
-DIST_DIR = PROJECT_ROOT / "dist"
-DIST_EXE_DIR = DIST_DIR / "reco"
+from src.settings import PROJECT_PATH, BASE_PATH
+from src.tools import clean
 
-DEFAULT_ENCODING = 'gbk' if sys.platform == 'win32' else 'utf-8'
+SRC_DIR = BASE_PATH
+PROJECT_ROOT = PROJECT_PATH
+ENTRY_FILE = os.path.join(PROJECT_PATH, "main.py")
+SPEC_FILE = os.path.join(PROJECT_PATH, "reco.spec")
+DIST_DIR = os.path.join(PROJECT_PATH, "dist")
+DIST_EXE_DIR = os.path.join(DIST_DIR, "reco")
 
-
-# 强制删除目录
-def force_rm(path):
-    try:
-        subprocess.run(f'rd /s /q "{path}"', shell=True)
-        time.sleep(0.5)
-    except:
-        pass
-
-
+DEFAULT_ENCODING = 'utf-8'
 # 清理
-def clean():
+def clean_old_file():
+    """
+    清理旧文件
+    """
     print("🧹 清理旧文件...")
-    force_rm(DIST_DIR)
-    force_rm(PROJECT_ROOT / "build")
+    build_path = os.path.join(PROJECT_PATH, "build")
+    clean(DIST_DIR)
+    clean(build_path)
 
 
-# 复制 Paddle 配置
-def copy_config():
-    try:
-        import paddleocr
-        src = Path(paddleocr.__file__).parent / "_pipelines"
-        dst = DIST_EXE_DIR / "paddleocr" / "_pipelines"
-        if src.exists():
-            os.makedirs(dst.parent, exist_ok=True)
-            shutil.copytree(src, dst, dirs_exist_ok=True)
-    except:
-        pass
-
-
-# 打包
 def build():
+    """
+    打包
+    """
     os.chdir(PROJECT_ROOT)
     result = subprocess.run(
         [sys.executable, "-m", "PyInstaller", str(SPEC_FILE), "--clean", "-y"],
@@ -58,11 +43,10 @@ def build():
 
 # 主函数
 def main():
-    clean()
+    clean_old_file()
     print("🔍 检查环境...")
 
     if build():
-        copy_config()
         print("\n" + "=" * 50)
         print("🎉 打包 **成功**！")
         print(f"📁 EXE 路径：{DIST_EXE_DIR}\\reco.exe")
@@ -75,5 +59,4 @@ def main():
 
 
 if __name__ == "__main__":
-    os.chdir(SRC_DIR)
     main()
