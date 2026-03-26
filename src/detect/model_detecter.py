@@ -7,24 +7,36 @@ from ultralytics import YOLO
 import os
 
 from src.tools import walk_img, move_file, generate_img_name, clean, delete_image_by_path
-from src.settings import STATIC_PATH, DEBUG
+from src.settings import STATIC_PATH, DEBUG, MODEL_PATH
+
+model_path = os.path.join(MODEL_PATH, "best.pt")
+
+GLOBAL_YOLO = YOLO(model_path)
+
 
 class ModelDetecter:
     """
     模型检测
     """
 
-    def __init__(self, model_path, result_path=None):
+    def __init__(self, result_path=None):
         """
         模型检测
         Args:
-            model_path: 模型路径
             result_path: 结果路径 默认路径在src.static.result下
         """
         if result_path is None:
             result_path = os.path.join(*[STATIC_PATH, "result"])
-        self.model = YOLO(model_path)
+        self.model = GLOBAL_YOLO
         self.result_path = result_path
+
+    def reload_model(self, model_path):
+        """
+        重新加载模型
+        Args:
+            model_path: 模型路径
+        """
+        self.model = YOLO(model_path)
 
     def detect(self, img_path):
         """
@@ -34,11 +46,11 @@ class ModelDetecter:
         """
         result = self.model.predict(source=img_path, save=True, conf=0.3)
         result_list = []
-        result_info = {}
         for res in result:
             for box in res.boxes:
                 cls_id = int(box.cls[0])
                 cls_name = self.model.names[cls_id]
+                result_info = {}
                 result_info["type"] = cls_id
                 result_info["cls_name"] = cls_name
                 result_info["conf"] = round(float(box.conf[0]), 2)

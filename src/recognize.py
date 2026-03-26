@@ -6,7 +6,7 @@ import os
 
 from src.websocket_server import start_websocket_server
 from src.tools.img_tools import base64_to_png
-from src.settings import STATIC_PATH, MODEL_PATH
+from src.settings import STATIC_PATH
 from src.processLabels.process_label import ProcessLabel
 from src.detect import ModelDetecter
 
@@ -39,8 +39,7 @@ class Recognize:
                 result_list.append(result_dict)
             return json.dumps(result_list)
         elif reco_type == "2":
-            model_path = os.path.join(MODEL_PATH, "best.pt")
-            md = ModelDetecter(model_path=model_path)
+            md = ModelDetecter()
             result_list = md.detect(source_path)
             return json.dumps(result_list)
         return ""
@@ -51,6 +50,7 @@ class Recognize:
         :return:
         """
         start_websocket_server("0.0.0.0", 1213, self.handle_message)
+
 
 if __name__ == '__main__':
     Recognize().run()
