@@ -1,2 +1,1 @@
-import paddleocr
-import paddle
+from src.detect import ModelDetecter

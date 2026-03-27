@@ -36,7 +36,8 @@ class ModelDetecter:
         Args:
             model_path: 模型路径
         """
-        self.model = YOLO(model_path)
+        GLOBAL_YOLO: YOLO = YOLO(model_path)
+        self.model = GLOBAL_YOLO
 
     def detect(self, img_path):
         """
