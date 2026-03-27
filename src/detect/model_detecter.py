@@ -29,6 +29,7 @@ class ModelDetecter:
             result_path = os.path.join(*[STATIC_PATH, "result"])
         self.model = GLOBAL_YOLO
         self.result_path = result_path
+        print("yolo模型加载成功")
 
     def reload_model(self, model_path):
         """
@@ -45,7 +46,13 @@ class ModelDetecter:
         Args:
             img_path: 图片路径
         """
-        result = self.model.predict(source=img_path, save=True, conf=0.3)
+        result = self.model.predict(
+            source=img_path,
+            save=True,
+            conf=0.3,
+            show=False,  # 强制关闭窗口
+            visualize=False,  # 禁用特征可视化
+            verbose=False)
         result_list = []
         for res in result:
             for box in res.boxes:

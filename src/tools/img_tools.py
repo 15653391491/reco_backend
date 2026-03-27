@@ -288,3 +288,46 @@ def clear_img_cache():
     global IMG_CACHE
     IMG_CACHE.clear()
     print("图片缓存已清空")
+
+
+def base64_to_cv(base64_string):
+    """
+    适配WebSocket的Base64转CV图片函数
+    解决：URL安全Base64、传输转义字符、补位缺失、前缀问题
+    """
+    try:
+        # 1. 强制转字符串并清理所有空白字符（解决WebSocket传输的转义问题）
+        base64_str = str(base64_string).strip().replace("\n", "").replace("\r", "").replace("\t", "").replace(" ", "")
+
+        # 2. 移除前端Base64前缀（兼容各种格式）
+        prefixes = ["data:image/jpeg;base64,", "data:image/png;base64,", "data:image/jpg;base64,",
+                    "data:image/webp;base64,"]
+        for prefix in prefixes:
+            if base64_str.startswith(prefix):
+                base64_str = base64_str[len(prefix):]
+                break
+
+        # 3. 处理URL安全的Base64（WebSocket常用，-/_替代+/_）
+        base64_str = base64_str.replace("-", "+").replace("_", "/")
+
+        # 4. 自动补全补位符=（核心解决长度非4倍数问题）
+        pad_len = 4 - (len(base64_str) % 4)
+        if pad_len != 4:
+            base64_str += "=" * pad_len
+
+        # 5. 解码并转换为OpenCV图片
+        img_data = base64.b64decode(base64_str, validate=True)  # 开启验证，确保解码合法
+        np_arr = np.frombuffer(img_data, np.uint8)
+        img = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+
+        if img is None:
+            raise ValueError("解码后的二进制数据无法转换为有效图片（可能是Base64对应图片损坏）")
+
+        return img
+
+    except base64.binascii.Error as e:
+        raise ValueError(f"Base64解码失败：非法的Base64格式 - {str(e)}")
+    except ValueError as e:
+        raise ValueError(f"图片转换失败：{str(e)}")
+    except Exception as e:
+        raise ValueError(f"未知错误：{str(e)}")
