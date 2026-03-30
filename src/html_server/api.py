@@ -1,8 +1,33 @@
+"""
+pywebView与python端的通信接口
+"""
 import os
+import threading
+
 import webview
+from multiprocessing import shared_memory
+from http.server import HTTPServer, SimpleHTTPRequestHandler
+
+from src.settings import STATIC_PATH
+
+
+class RequestHandler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+        super().end_headers()
+
+
+def start_local_server():
+    server = HTTPServer(("localhost", 8080), RequestHandler)
+    server.serve_forever()
 
 
 class Api:
+    def __init__(self):
+        # 共享内存
+        self.shm = None
+
     def saveFile(self, data: list, filename: str):
         """接收前端传来的 Uint8Array 数据，保存为文件"""
         # 弹出保存对话框
@@ -22,3 +47,21 @@ class Api:
                 f.write(bytes(data))
             return True
         return False
+
+    def test(self, message):
+        print(message)
+        return "hello"
+
+
+
+if __name__ == '__main__':
+    threading.Thread(target=start_local_server, daemon=True).start()
+    api = Api()
+    webview.create_window(
+        "传图测试",
+        url="http://localhost:8080/index.html",
+        js_api=api,
+        width=900,
+        height=700
+    )
+    webview.start(debug=True)

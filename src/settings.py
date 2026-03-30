@@ -1,6 +1,6 @@
 import os
 
-DEBUG = False
+DEBUG = True
 BASE_PATH = os.path.dirname(os.path.abspath(__file__))
 PROJECT_PATH = os.path.dirname(BASE_PATH)
 STATIC_PATH = os.path.join(BASE_PATH, "static")

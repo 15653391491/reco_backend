@@ -5,7 +5,7 @@ import sys
 from flask import Flask, send_from_directory
 
 from src.settings import DEBUG, STATIC_PATH
-from .api import Api
+from src.html_server.api import Api
 
 # ===================== 核心配置 =====================
 try:

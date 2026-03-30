@@ -1,11 +1,10 @@
 import threading
 import os
 
-from src.recognize import Recognize
+from detect.recognize import Recognize
 from src.html_server.view import run_server
 from src.detect.paddle import UsePaddle
 from src import ModelDetecter
-from src.settings import STATIC_PATH, MODEL_PATH
 
 os.environ['PADDLE_DISABLE_ONEDNN'] = '1'
 os.environ['CUDA_VISIBLE_DEVICES'] = '-1'  # 强制使用CPU，避免GPU/oneDNN冲突
