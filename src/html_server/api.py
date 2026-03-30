@@ -24,9 +24,6 @@ def start_local_server():
 
 
 class Api:
-    def __init__(self):
-        # 共享内存
-        self.shm = None
 
     def saveFile(self, data: list, filename: str):
         """接收前端传来的 Uint8Array 数据，保存为文件"""
@@ -52,6 +49,18 @@ class Api:
         print(message)
         return "hello"
 
+    def send_img(self, image_data):
+        if isinstance(image_data, list):
+            image_bytes = bytes(image_data)
+        else:
+            image_bytes = image_data
+        img_path = os.path.join(STATIC_PATH, "receive_img.png")
+        with open(img_path, "wb") as f:
+            f.write(image_bytes)
+        return {
+            "status": "success",
+            "img_path": img_path,
+        }
 
 
 if __name__ == '__main__':

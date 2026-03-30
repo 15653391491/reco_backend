@@ -1,73 +1,65 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>共享内存上传图片</title>
+    <title>PyWebView 二进制传图测试</title>
     <style>
         body {
-            padding: 30px;
-            font-size: 16px;
+            padding: 20px;
+            font-family: sans-serif;
         }
 
-        img {
+        input {
+            margin: 10px 0;
+        }
+
+        #preview {
             max-width: 100%;
             max-height: 400px;
-            margin: 10px 0;
-            border: 1px solid #ddd;
+            border: 1px solid #ccc;
         }
 
         #status {
-            margin: 10px 0;
             color: #333;
+            margin-top: 10px;
         }
     </style>
 </head>
 <body>
-<h3>选择图片 → 共享内存发送到 Python</h3>
+<h2>PyWebView + HTML 传图测试</h2>
 <input type="file" id="fileInput" accept="image/*">
-<div id="status"></div>
-<img id="preview">
+<div id="status">请选择一张图片...</div>
+<img id="preview"/>
 
 <script>
     const fileInput = document.getElementById('fileInput');
     const status = document.getElementById('status');
     const preview = document.getElementById('preview');
 
-    // 选择图片
     fileInput.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
         // 预览
         preview.src = URL.createObjectURL(file);
-        status.textContent = "准备发送...";
+        status.textContent = "正在发送二进制数据...";
 
         try {
-            // 1. 转 ArrayBuffer
+            // 1. 转换为 ArrayBuffer
             const buffer = await file.arrayBuffer();
+            // 2. 转换为 Uint8Array (PyWebView 最稳定的传输格式)
             const uint8 = new Uint8Array(buffer);
-            const size = uint8.length;
 
-            console.log("图片大小:", size, "字节");
+            // 3. 传给 Python
+            const result = await window.pywebview.api.send_img(uint8);
 
-            // 2. 让Python创建共享内存
-            const shmInfo = await window.pywebview.api.create_shm(size);
-            console.log("共享内存名:", shmInfo.shm_name);
-
-            // 3. 前端直接写入共享内存
-            const shm = new SharedArrayBuffer(size);
-            const shmView = new Uint8Array(shm);
-            shmView.set(uint8); // 拷贝数据到共享内存
-
-            // 4. 通知Python读取
-            const result = await window.pywebview.api.read_image_from_shm(
-                shmInfo.shm_name,
-                size
-            );
-            console.log("result", result)
-            status.textContent = `✅ 发送成功！保存路径：${result.save_path}`;
+            if (result.status === "success") {
+                status.textContent = `✅ 成功！${result.img_path}`;
+            } else {
+                status.textContent = `❌ 失败：${result.img_path}`;
+            }
         } catch (err) {
-            status.textContent = "❌ 发送失败：" + err.message;
+            status.textContent = `❌ 异常：${err.img_path}`;
             console.error(err);
         }
     };
