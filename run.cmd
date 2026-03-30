@@ -1,0 +1,1 @@
+conda activate reco && python main.py
