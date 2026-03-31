@@ -2,26 +2,11 @@
 pywebView与python端的通信接口
 """
 import os
-import threading
-
 import webview
-from multiprocessing import shared_memory
-from http.server import HTTPServer, SimpleHTTPRequestHandler
 
 from src.settings import STATIC_PATH
-
-
-class RequestHandler(SimpleHTTPRequestHandler):
-    def end_headers(self):
-        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
-        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
-        super().end_headers()
-
-
-def start_local_server():
-    server = HTTPServer(("localhost", 8080), RequestHandler)
-    server.serve_forever()
-
+from src.detect import ModelDetecter
+from src.detect.paddle import UsePaddle
 
 class Api:
 
@@ -45,32 +30,41 @@ class Api:
             return True
         return False
 
-    def test(self, message):
-        print(message)
-        return "hello"
-
-    def send_img(self, image_data):
-        if isinstance(image_data, list):
-            image_bytes = bytes(image_data)
+    def send_img(self, img_data, img_name: str = "receive_img.png") -> dict:
+        """
+        发送图片给python
+        """
+        if isinstance(img_data, list):
+            img_bytes = bytes(img_data)
         else:
-            image_bytes = image_data
-        img_path = os.path.join(STATIC_PATH, "receive_img.png")
+            img_bytes = img_data
+        img_path = os.path.join(STATIC_PATH, img_name)
         with open(img_path, "wb") as f:
-            f.write(image_bytes)
+            f.write(img_bytes)
         return {
             "status": "success",
             "img_path": img_path,
+            "img_name": img_name
         }
 
+    def reco_img(self, kwargs):
+        """
+        模型识别
+        """
+        labels = kwargs.get("labels", [])
+        scale = kwargs.get("scale", 1)
+        img_name = kwargs.get("img_name", "receive_img.png")
+        print(f"img_data ->{kwargs}")
+        print(img_name)
+        print(labels)
+        print(scale)
+        return "结果"
 
-if __name__ == '__main__':
-    threading.Thread(target=start_local_server, daemon=True).start()
-    api = Api()
-    webview.create_window(
-        "传图测试",
-        url="http://localhost:8080/index.html",
-        js_api=api,
-        width=900,
-        height=700
-    )
-    webview.start(debug=True)
+    def load_model(self):
+        """
+        加载模型
+        """
+        # 加载百度飞桨模型
+        UsePaddle()
+        # 加载yolo模型
+        ModelDetecter()

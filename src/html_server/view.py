@@ -26,8 +26,8 @@ def serve_spa(path):
     file_path = os.path.join(app.static_folder, path)
     if path and os.path.exists(file_path) and os.path.isfile(file_path):
         return send_from_directory(app.static_folder, path)
-    index_path = os.path.join(VITE_DIST_DIR, "index.html")
-    return send_from_directory(VITE_DIST_DIR, "index.html") if os.path.exists(index_path) else "未找到 index.html", 404
+    index_path = os.path.join(VITE_DIST_DIR, "../test/index.html")
+    return send_from_directory(VITE_DIST_DIR, "../test/index.html") if os.path.exists(index_path) else "未找到 index.html", 404
 
 
 def start_flask():
@@ -41,7 +41,7 @@ def run_server():
         webview.create_window("错误", html=f"<h1>未找到 dist 目录：{VITE_DIST_DIR}</h1>")
         webview.start(debug=DEBUG)
         sys.exit(1)
-    if not os.path.exists(os.path.join(VITE_DIST_DIR, "index.html")):
+    if not os.path.exists(os.path.join(VITE_DIST_DIR, "../test/index.html")):
         webview.create_window("错误", html="<h1>dist 目录下无 index.html</h1>")
         webview.start(debug=DEBUG)
         sys.exit(1)
