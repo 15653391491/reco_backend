@@ -1,6 +1,10 @@
 """
 分区识别
 """
+import os.path
+
+from src.tools import read_img
+from src.settings import DEBUG, STATIC_PATH
 
 
 class RangeReco:
@@ -12,11 +16,8 @@ class RangeReco:
         labels = kwargs.get('labels', [])
         scale = kwargs.get('scale', 1)
         img_bytes = kwargs.get('img_bytes', b'')
-        print(f"labels->{labels}")
-        print(f"scale->{scale}")
-        print(f"img->{img_bytes}")
+        img = read_img(img_bytes)
+        if DEBUG:
+            default_img_path = os.path.join(STATIC_PATH, "source.png")
+            read_img.save_image(img, default_img_path)
         return ("success", "111")
-
-if __name__ == '__main__':
-    rr = RangeReco(labels=['1', '2', '3'], scale=1, img_bytes=b'123')
-    rr(labels=['1', '2', '3'], scale=1, img_bytes=b'123')

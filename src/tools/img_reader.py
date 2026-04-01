@@ -53,6 +53,13 @@ class ImgReader:
                 print("错误：解析网络图片需安装requests → pip install requests")
             except Exception as e:
                 print(f"网络图片解析失败：{e}")
+        # 列表转字节流
+        elif isinstance(img_data, list):
+            img_data = bytes(img_data)
+            np_arr = np.frombuffer(img_data, np.uint8)
+            img = cv2.imdecode(np_arr, cv2.IMREAD_UNCHANGED)
+        else:
+            raise ValueError("解析识别")
         return img
 
     def _base64_to_cv2(self, base64_str: str):
@@ -116,6 +123,3 @@ class ImgReader:
         except Exception as e:
             print(f"图片保存失败：{e}")
             return False
-
-
-img_reader = ImgReader()
