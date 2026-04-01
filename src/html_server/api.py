@@ -7,7 +7,9 @@ import webview
 from src.settings import STATIC_PATH
 from src.detect import ModelDetecter
 from src.detect.paddle import UsePaddle
-from src.detect.recognize import Recognize
+from src.detect import range_reco
+
+
 class Api:
 
     def saveFile(self, data: list, filename: str):
@@ -47,18 +49,15 @@ class Api:
             "img_name": img_name
         }
 
-    def reco_img(self, kwargs):
+    def reco_img(self, labels, scale, img_bytes):
         """
         模型识别
         """
-        labels = kwargs.get("labels", [])
-        scale = kwargs.get("scale", 1)
-        img_name = kwargs.get("img_name", "receive_img.png")
-        print(f"img_data ->{kwargs}")
-        print(img_name)
-        print(labels)
-        print(scale)
-        return "结果"
+        status, result = range_reco(labels=labels, scale=scale, img_bytes=img_bytes)
+        return {
+            "status": status,
+            "data": result
+        }
 
     def load_model(self):
         """

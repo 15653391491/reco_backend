@@ -18,6 +18,10 @@ from src.settings import DEBUG
 from .model_detecter import *
 from .paddle import UsePaddle
 from .model_detecter import ModelDetecter
+from .range_reco import RangeReco
+
+range_reco = RangeReco()
+
 
 class RecognizeImg:
     reco_type = "3"
@@ -35,5 +39,5 @@ class RecognizeImg:
         if self.reco_type == "3":
             result = ImageToText().recognize(img_path)
         if not DEBUG:
-                delete_image_by_path(img_path)
+            delete_image_by_path(img_path)
         return result
