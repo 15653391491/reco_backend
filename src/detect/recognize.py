@@ -4,7 +4,6 @@
 import json
 import os
 
-from api.websocket_server import start_websocket_server
 from src.tools.img_tools import base64_to_png, base64_to_cv
 from src.settings import STATIC_PATH, DEBUG
 from detect.processLabels.process_label import ProcessLabel
@@ -16,10 +15,8 @@ global_md = ModelDetecter()
 class Recognize:
     def __init__(self):
         self.md = global_md
-        # img_path = os.path.join(STATIC_PATH, "source.png")
-        # self.md.detect(img_path=img_path)
 
-    def handle_message(self, message: str):
+    def __call__(self, message: str):
         """
         处理消息
         :param message:
@@ -90,14 +87,3 @@ class Recognize:
             result_list = self.md.detect(img_path=img)
             return json.dumps(result_list)
         return "down"
-
-    def run(self):
-        """
-        运行
-        :return:
-        """
-        start_websocket_server("0.0.0.0", 1213, self.handle_message)
-
-
-if __name__ == '__main__':
-    Recognize().run()

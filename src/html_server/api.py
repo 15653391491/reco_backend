@@ -7,7 +7,7 @@ import webview
 from src.settings import STATIC_PATH
 from src.detect import ModelDetecter
 from src.detect.paddle import UsePaddle
-
+from src.detect.recognize import Recognize
 class Api:
 
     def saveFile(self, data: list, filename: str):
