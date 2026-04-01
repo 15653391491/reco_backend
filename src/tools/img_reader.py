@@ -1,5 +1,10 @@
 """
 通过opencv读取图片数据
+- 本地路径
+- Base64字符串
+- Uint8Array（numpy.uint8)
+- 二进制字节流
+- 网络URL
 """
 import numpy as np
 import cv2
