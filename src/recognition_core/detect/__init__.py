@@ -19,23 +19,3 @@ from .model_detecter import ModelDetecter
 from .range_reco import RangeReco
 
 range_reco = RangeReco()
-
-
-class RecognizeImg:
-    reco_type = "3"
-
-    def __init__(self, **kwargs):
-        self.reco_type = kwargs.get("reco_type", "3")
-
-    def recognize_img(self, img_path):
-        """
-        图片ocr识别
-        :param img_path:
-        :return:
-        """
-        result = ""
-        if self.reco_type == "3":
-            result = ImageToText().recognize(img_path)
-        if not DEBUG:
-            delete_image_by_path(img_path)
-        return result
