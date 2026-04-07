@@ -4,8 +4,7 @@
 import os
 
 from src.settings import STATIC_PATH, DEBUG
-from processLabels import ProcessMinLabelMemory, ProcessSubLabelMember, ProcessSubLabel, ProcessMinLabel
-
+from recognition_core.processLabels import ProcessMinLabelMemory, ProcessSubLabelMember, ProcessSubLabel, ProcessMinLabel
 
 class ProcessLabel:
     def __init__(self, **kwargs):

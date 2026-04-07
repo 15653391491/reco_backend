@@ -11,7 +11,7 @@ STATIC_PATH = os.path.join(BASE_PATH, "static")
 # 模型文件目录
 MODEL_PATH = os.path.join(BASE_PATH, "models")
 # html静态文件目录
-HTML_PATH = os.path.join(BASE_PATH, "html_server")
+HTML_PATH = os.path.join(BASE_PATH, "server/webview_server")
 # 静态文件服务的端口
 SERVER_PORT = 8000
 # 静态服务的ip

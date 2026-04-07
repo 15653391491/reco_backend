@@ -3,7 +3,7 @@ import os
 import sys
 
 from src.settings import DEBUG, STATIC_PATH, SERVER_PORT
-from src.html_server.api import Api
+from server.webview_server.api import Api
 
 
 def start_webview():

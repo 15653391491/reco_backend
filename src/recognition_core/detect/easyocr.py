@@ -3,7 +3,6 @@
 :description:
 使用easy_ocr
 """
-import platform
 import os
 import sys
 import easyocr

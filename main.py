@@ -1,7 +1,7 @@
 import os
 import time
 
-from src.html_server import start_webview, start_webserver
+from server.webview_server import start_webview, start_webserver
 
 os.environ['PADDLE_DISABLE_ONEDNN'] = '1'
 os.environ['CUDA_VISIBLE_DEVICES'] = '-1'  # 强制使用CPU，避免GPU/oneDNN冲突

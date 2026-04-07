@@ -2,7 +2,7 @@ from http.server import HTTPServer, SimpleHTTPRequestHandler
 import threading
 import webview
 
-from src.html_server import Api
+from server.webview_server import Api
 
 
 class RequestHandler(SimpleHTTPRequestHandler):

@@ -5,9 +5,9 @@ import os
 import webview
 
 from src.settings import STATIC_PATH
-from src.detect import ModelDetecter
-from src.detect.paddle import UsePaddle
-from src.detect import range_reco
+from recognition_core.detect import ModelDetecter
+from recognition_core.detect.paddle import UsePaddle
+from recognition_core.detect import range_reco
 
 
 class Api:

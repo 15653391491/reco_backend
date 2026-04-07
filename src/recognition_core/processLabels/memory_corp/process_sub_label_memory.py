@@ -4,9 +4,8 @@
 import os
 
 from src.settings import STATIC_PATH
-from src.tools.img_tools import crop_image_by_crop,crop_image_by_crop_memory
-from src.detect import RecognizeImg
-
+from src.tools.img_tools import crop_image_by_crop_memory
+from recognition_core.detect import RecognizeImg
 
 class ProcessSubLabelMember:
     def __init__(self, **kwargs):

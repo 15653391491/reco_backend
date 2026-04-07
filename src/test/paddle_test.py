@@ -1,4 +1,4 @@
-from src.detect import UsePaddle
+from recognition_core.detect import UsePaddle
 import os
 from src.settings import STATIC_PATH
 

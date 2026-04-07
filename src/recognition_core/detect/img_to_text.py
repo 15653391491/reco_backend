@@ -5,7 +5,7 @@
 """
 import time
 
-from src.detect.paddle import UsePaddle
+from recognition_core.detect.paddle import UsePaddle
 
 
 

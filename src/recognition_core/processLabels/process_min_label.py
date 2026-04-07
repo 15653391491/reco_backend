@@ -4,11 +4,11 @@
 import os
 
 from src.settings import STATIC_PATH
-from src.tools.img_tools import crop_image_by_crop_memory
-from src.detect.img_to_text import image_to_text
+from src.tools.img_tools import crop_image_by_crop
+from recognition_core.detect import RecognizeImg
 
 
-class ProcessMinLabelMemory:
+class ProcessMinLabel:
     def __init__(self, **kwargs):
         self.source_path = kwargs.get("source_path", os.path.join(STATIC_PATH, "source.png"))
         self.scale = kwargs.get("scale", 1)
@@ -40,11 +40,9 @@ class ProcessMinLabelMemory:
             "height": rangeInfo.get("height"),
             "scale": self.scale,
         }
-        result = crop_image_by_crop_memory(**crop_params)
-        print(f"result {result}")
+        crop_image_by_crop(**crop_params)
         # 识别
-        result = image_to_text(result)
-        # result = RecognizeImg(reco_type=fieldType).recognize_img(img_path=result)
+        result = RecognizeImg(reco_type=fieldType).recognize_img(img_path=part_path)
         return {
             "value": result,
             "field": name,

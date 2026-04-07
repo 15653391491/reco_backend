@@ -12,7 +12,7 @@
 - 7 - 多选
 - 8 - 图片
 """
-from src.detect.img_to_text import ImageToText
+from .img_to_text import ImageToText
 from .model_detecter import *
 from .paddle import UsePaddle
 from .model_detecter import ModelDetecter

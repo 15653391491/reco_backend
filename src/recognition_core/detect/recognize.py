@@ -6,8 +6,8 @@ import os
 
 from src.tools.img_tools import base64_to_png, base64_to_cv
 from src.settings import STATIC_PATH, DEBUG
-from processLabels.process_label import ProcessLabel
-from src.detect import ModelDetecter
+from recognition_core.processLabels.process_label import ProcessLabel
+from recognition_core.detect import ModelDetecter
 
 global_md = ModelDetecter()
 

@@ -5,7 +5,7 @@ import os
 
 from src.settings import STATIC_PATH
 from src.tools.img_tools import crop_image_by_crop
-from src.detect import RecognizeImg
+from recognition_core.detect import RecognizeImg
 
 
 class ProcessSubLabel:
