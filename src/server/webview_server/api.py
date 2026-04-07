@@ -8,6 +8,8 @@ from src.settings import STATIC_PATH
 from recognition_core.detect import ModelDetecter
 from recognition_core.detect.paddle import UsePaddle
 from recognition_core.detect import range_reco
+from recognition_core.ai.use_yolo import UseYOLO
+from recognition_core.detect.things_detect import things_detect
 
 
 class Api:
@@ -64,6 +66,23 @@ class Api:
         加载百度飞桨模型
         """
         pass
+
+    def load_yolo_model(self):
+        """
+        加载YOLO模型
+        """
+        uy = UseYOLO()
+        uy.reload_model()
+        return {
+            "status": "success",
+            "message": "模型加载成功"
+        }
+
+    def things_detect(self, img_bytes):
+        """
+        物品识别
+        """
+        return things_detect(img_bytes)
 
     def load_model(self):
         """
