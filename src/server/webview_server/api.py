@@ -82,7 +82,12 @@ class Api:
         """
         物品识别
         """
-        return things_detect(img_bytes)
+        result = things_detect(img_bytes)
+        return {
+            "code": 0,
+            "data": result,
+            "message": "success"
+        }
 
     def load_model(self):
         """
