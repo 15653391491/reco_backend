@@ -5,7 +5,7 @@ import os
 
 from src.settings import STATIC_PATH
 from src.tools.img_tools import crop_image_by_crop_memory
-from src.detect import RecognizeImg
+from src.detect.img_to_text import image_to_text
 
 
 class ProcessMinLabelMemory:
@@ -43,7 +43,8 @@ class ProcessMinLabelMemory:
         result = crop_image_by_crop_memory(**crop_params)
         print(f"result {result}")
         # 识别
-        result = RecognizeImg(reco_type=fieldType).recognize_img(img_path=result)
+        result = image_to_text(result)
+        # result = RecognizeImg(reco_type=fieldType).recognize_img(img_path=result)
         return {
             "value": result,
             "field": name,

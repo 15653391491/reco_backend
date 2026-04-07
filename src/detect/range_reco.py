@@ -6,7 +6,7 @@ import json
 
 from src.tools import read_img
 from src.settings import DEBUG, STATIC_PATH
-from src.detect.processLabels.process_label import ProcessLabel
+from processLabels.process_label import ProcessLabel
 
 
 class RangeReco:

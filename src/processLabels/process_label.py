@@ -4,9 +4,7 @@
 import os
 
 from src.settings import STATIC_PATH, DEBUG
-# from src.processLabels.process_min_label import ProcessMinLabel
-# from src.processLabels.process_sub_label import ProcessSubLabel
-from detect.processLabels import ProcessMinLabelMemory, ProcessSubLabelMember, ProcessSubLabel, ProcessMinLabel
+from processLabels import ProcessMinLabelMemory, ProcessSubLabelMember, ProcessSubLabel, ProcessMinLabel
 
 
 class ProcessLabel:
