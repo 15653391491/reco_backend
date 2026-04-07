@@ -1,9 +1,12 @@
-from recognition_core.detect import UsePaddle
 import os
+import time
 from src.settings import STATIC_PATH
+from src.recognition_core.ai import UsePaddle
 
-ocr = UsePaddle()
 if __name__ == '__main__':
-    img_path = os.path.join(STATIC_PATH, 'ItemInd-2.png')
-    result = ocr.reco(img_input=img_path)
+    up = UsePaddle()
+    result = up.reco(os.path.join(STATIC_PATH, 'OrdCode.png'))
     print(result)
+    time.sleep(5)
+    result2 = up.reco(os.path.join(STATIC_PATH, 'OrdCode.png'))
+    print(result2)

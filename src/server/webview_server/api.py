@@ -59,6 +59,12 @@ class Api:
             "data": result
         }
 
+    def load_paddle_model(self):
+        """
+        加载百度飞桨模型
+        """
+        pass
+
     def load_model(self):
         """
         加载模型
